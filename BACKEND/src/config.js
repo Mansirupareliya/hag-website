@@ -83,6 +83,16 @@ export const config = {
     get enabled() { return Boolean(this.host && this.from); },
   },
 
+  // Delhivery courier — switched on only when DELHIVERY_TOKEN and DELHIVERY_PICKUP are in .env
+  delhivery: {
+    token: (env.DELHIVERY_TOKEN || "").trim(),
+    pickup: (env.DELHIVERY_PICKUP || "").trim(),            // the warehouse name exactly as registered with Delhivery
+    staging: (env.DELHIVERY_ENV || "").trim().toLowerCase() === "staging",
+    weight: Number(env.DELHIVERY_DEFAULT_WEIGHT) || 500,     // grams per parcel when the admin doesn't change it
+    syncMinutes: Number(env.DELHIVERY_SYNC_MINUTES) || 30,   // how often tracking is refreshed
+    get enabled() { return Boolean(this.token && this.pickup); },
+  },
+
   welcomeCoupon: { code: "WELCOME10", percent: 10 },
 
   // products at or below this stock show in "Low stock" (changeable in admin → Settings)

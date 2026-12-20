@@ -268,7 +268,10 @@
   }
   async function payOnline({ order, razorpay, key }) {
     await loadRazorpay();
-    const paid = await new Promise((resolve, reject) => {
+    // the server can always ask Razorpay itself, so a payment is never lost if the window's reply is
+    const check = (reply) => HAGAPI.post("/payments/verify", { orderNo: order.no, key, ...(reply || {}) });
+
+    const paid = await new Promise((resolve) => {
       const rz = new window.Razorpay({
         key: razorpay.keyId,
         order_id: razorpay.orderId,
@@ -279,14 +282,24 @@
         prefill: { name: order.customer.name, email: order.customer.email, contact: "+91" + order.customer.phone },
         method: form.pay.value === "upi" ? { upi: true, card: false, netbanking: false, wallet: false } : undefined,
         theme: { color: "#0d0d0d" },
-        handler: resolve,
-        modal: { ondismiss: () => reject(new Error("Payment not completed — your order is saved, tap Place order to pay")) },
+        retry: { enabled: true },
+        handler: resolve,                          // success
+        modal: { ondismiss: () => resolve(null) }, // closed — maybe after paying, so the server checks
       });
-      rz.on("payment.failed", (r) => reject(new Error(r.error && r.error.description ? r.error.description : "Payment failed — please try again")));
+      // a failed attempt isn't the end: the window stays open so the shopper can try another method
+      rz.on("payment.failed", (r) => toast(r.error && r.error.description ? r.error.description : "That payment didn't go through — try another method"));
       rz.open();
     });
+
     $(".place-text", btn).textContent = "CONFIRMING PAYMENT…";
-    const r = await HAGAPI.post("/payments/verify", { orderNo: order.no, key, ...paid });
+    let r;
+    try {
+      r = await check(paid);
+    } catch (err) {
+      if (paid) r = await check(null);             // network hiccup: ask once more without the reply
+      else throw err;
+    }
+    if (!r.paid) throw new Error("Payment not completed — your order is saved, tap Place order to pay");
     return r.order;
   }
 

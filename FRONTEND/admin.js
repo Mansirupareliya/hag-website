@@ -351,6 +351,8 @@
         </div>
       </form>
 
+      <div class="ad-card" id="dvCard"></div>
+
       <div class="ad-card"><h2>TRACKING</h2>
         <ol class="ad-steps">${o.steps.map((s) => `<li class="${s.done ? "done" : ""}"><b>${s.label}</b><span>${s.done ? time(s.at) : "expected " + day(s.expected)}</span></li>`).join("")}
         ${o.status === "cancelled" ? `<li class="done x"><b>CANCELLED</b><span>${time(o.updatedAt)}</span></li>` : ""}</ol>
@@ -375,6 +377,8 @@
         </div>
         <p class="ad-hint">Payment: ${PAY_METHOD[o.pay] || o.pay}${o.razorpayPaymentId ? " · Razorpay " + esc(o.razorpayPaymentId) : ""}</p>
       </div>`;
+
+    drawDelhivery(o, unpaid);
 
     $("#copyAddr").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(`${o.customer.name}\n${addr}\n+91 ${o.customer.phone}`); toast("Address copied"); }
@@ -403,6 +407,111 @@
         refreshList();
         pulse();
       } catch (ex) { toast(ex.message, true); }
+    });
+  }
+
+  /* ---------- Delhivery courier (inside one order) ---------- */
+  let dvConf = null;
+  const dvSettings = () => dvConf || (dvConf = API.get("/admin/delhivery").catch(() => ({ enabled: false })));
+  const todayLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+  async function drawDelhivery(o, unpaid) {
+    const box = $("#dvCard");
+    if (!box) return;
+    const dv = await dvSettings();
+    if (!dv.enabled) {
+      box.innerHTML = `<h2>DELHIVERY</h2><p class="ad-hint">Not connected — add <b>DELHIVERY_TOKEN</b> and <b>DELHIVERY_PICKUP</b> to the server settings to book shipments and track them automatically.</p>`;
+      return;
+    }
+    const redraw = (order) => { drawOrder({ ...o, ...order }); refreshList(); pulse(); };
+    const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (ex) { toast(ex.message, true); } btn.disabled = false; };
+    const test = dv.staging ? ` <span class="ad-chip">TEST</span>` : "";
+    const shipped = ["shipped", "out_for_delivery", "delivered"].includes(o.status);
+
+    if (o.delhivery) {
+      box.innerHTML = `<h2>DELHIVERY${test}</h2>
+        <p class="ad-addr">AWB <b>${esc(o.delhivery.awb)}</b><br />
+          ${o.courierStatus ? esc(o.courierStatus) : "Waiting for the first scan"}${o.courierCheckedAt ? ` <small>· checked ${time(o.courierCheckedAt)}</small>` : ""}</p>
+        <div class="ad-actions">
+          <button class="ad-btn ghost sm" type="button" id="dvLabel">⎙ Label</button>
+          <button class="ad-btn ghost sm" type="button" id="dvTrack">↻ Track now</button>
+          <a class="ad-btn ghost sm" href="${esc(o.delhivery.trackUrl)}" target="_blank" rel="noopener">Open on Delhivery</a>
+          ${shipped || o.status === "cancelled" ? "" : `<button class="ad-btn danger sm" type="button" id="dvCancel">Cancel shipment</button>`}
+        </div>
+        ${shipped || o.status === "cancelled" ? "" : pickupForm()}
+        <p class="ad-hint">Tracking updates by itself — the order moves to Shipped, Out for delivery and Delivered as Delhivery scans the parcel.</p>`;
+      $("#dvLabel").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+        const { url } = await API.get(`/admin/orders/${encodeURIComponent(o.no)}/label`);
+        window.open(url, "_blank", "noopener");
+      }));
+      $("#dvTrack").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+        const { order } = await API.post(`/admin/orders/${encodeURIComponent(o.no)}/track`, {});
+        toast(order.status !== o.status ? "Tracking updated ✦ Order moved on" : "Tracking checked ✦");
+        redraw(order);
+      }));
+      const c = $("#dvCancel");
+      if (c) c.addEventListener("click", () => {
+        if (!sure(c, "Click again to cancel the shipment")) return;
+        busy(c, async () => {
+          const { order } = await API.post(`/admin/orders/${encodeURIComponent(o.no)}/unship`, {});
+          toast("Shipment cancelled — the order is kept");
+          redraw(order);
+        });
+      });
+      bindPickup();
+      return;
+    }
+
+    if (o.status === "cancelled" || shipped) {
+      box.innerHTML = `<h2>DELHIVERY${test}</h2><p class="ad-hint">${o.status === "cancelled" ? "Cancelled orders can't be shipped." : "Shipped without a Delhivery booking."}</p>`;
+      return;
+    }
+    box.innerHTML = `<h2>DELHIVERY${test}</h2>
+      ${unpaid ? `<p class="ad-warn">Waiting for online payment — book the shipment once it's paid.</p>` : ""}
+      <form id="dvShip">
+        <div class="ad-grid2">
+          <label class="ad-field"><span>Parcel weight (grams)</span><input name="weight" type="number" min="50" max="30000" step="10" value="${dv.weight}" /></label>
+          <label class="ad-field"><span>Mode</span><select name="mode">
+            <option value="Surface" ${o.delivery === "express" ? "" : "selected"}>Surface (standard)</option>
+            <option value="Express" ${o.delivery === "express" ? "selected" : ""}>Express (air)</option></select></label>
+        </div>
+        <p class="ad-hint">${o.pay === "cod" && o.paymentStatus !== "paid" ? `Cash on delivery — the courier collects <b>${inr(o.total)}</b>.` : "Prepaid — the courier collects nothing."} Pickup from “${esc(dv.pickup)}”.</p>
+        <div class="ad-actions"><button class="ad-btn lime" type="submit" ${unpaid ? "disabled" : ""}>BOOK DELHIVERY SHIPMENT</button></div>
+      </form>`;
+    $("#dvShip").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      busy(f.querySelector("button"), async () => {
+        const { order, awb } = await API.post(`/admin/orders/${encodeURIComponent(o.no)}/ship`, { weight: Number(f.weight.value), mode: f.mode.value });
+        toast(`Booked ✦ AWB ${awb}`);
+        redraw(order);
+      });
+    });
+  }
+
+  function pickupForm() {
+    return `<form id="dvPickup" class="ad-move">
+        <p class="ad-hint"><b>Request a pickup</b> — Delhivery comes to collect all parcels booked for that day.</p>
+        <div class="ad-grid2">
+          <label class="ad-field"><span>Date</span><input name="date" type="date" min="${todayLocal()}" value="${todayLocal()}" /></label>
+          <label class="ad-field"><span>Time</span><input name="time" type="time" value="14:00" /></label>
+          <label class="ad-field"><span>Number of parcels</span><input name="count" type="number" min="1" max="500" value="1" /></label>
+        </div>
+        <div class="ad-actions"><button class="ad-btn ghost sm" type="submit">Request pickup</button></div>
+      </form>`;
+  }
+  function bindPickup() {
+    const f = $("#dvPickup");
+    if (!f) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = f.querySelector("button");
+      b.disabled = true;
+      try {
+        await API.post("/admin/delhivery/pickup", { date: f.date.value, time: f.time.value, count: Number(f.count.value) });
+        toast("Pickup requested ✦");
+      } catch (ex) { toast(ex.message, true); }
+      b.disabled = false;
     });
   }
 

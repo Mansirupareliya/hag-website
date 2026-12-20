@@ -7,7 +7,8 @@ import { requireUser } from "../lib/auth.js";
 import { HttpError, bad, notFound, email, phone, text, oneOf, clean } from "../lib/http.js";
 import { createOrder, cancelOrder, getOrder, orderOut, addEvent, guestKey } from "../lib/orders.js";
 import { mailOrderPlaced, mailOrderStatus, sendRestockAlerts } from "../lib/notify.js";
-import { createRazorpayOrder, signatureOk } from "../lib/razorpay.js";
+import { createRazorpayOrder, findPaidPayment, signatureOk } from "../lib/razorpay.js";
+import { checkPincode, pincodeProblem } from "../lib/delhivery.js";
 
 const r = Router();
 
@@ -21,6 +22,15 @@ function canSee(req, o, key) {
   if (req.user && (req.user.role === "admin" || o.user_id === req.user.id)) return true;
   return Boolean(key) && o.user_id === null && key === guestKey(o);
 }
+
+/* ---------- can we deliver to this pincode? (checkout asks as soon as it's typed) ---------- */
+r.get("/pincode/:pin", async (req, res) => {
+  const pin = String(req.params.pin);
+  if (!/^[1-9]\d{5}$/.test(pin)) throw bad("Enter a 6-digit pincode", { field: "pincode" });
+  if (!config.delhivery.enabled) return res.json({ checked: false });
+  try { res.json({ checked: true, ...(await checkPincode(pin)) }); }
+  catch { res.json({ checked: false }); }       // courier unreachable: don't block the shopper
+});
 
 /* ---------- place an order ---------- */
 r.post("/orders", async (req, res) => {
@@ -41,6 +51,8 @@ r.post("/orders", async (req, res) => {
   const delivery = oneOf(b.delivery, ["standard", "express"], "delivery");
   const pay = oneOf(b.pay, ["upi", "card", "cod"], "payment method");
   if (pay !== "cod" && !config.razorpay.enabled) throw bad("Online payment isn't set up yet — please choose Cash on delivery", { field: "pay" });
+  const noDelivery = await pincodeProblem(address.pincode, pay);
+  if (noDelivery) throw bad(noDelivery, { field: /pay|Cash/.test(noDelivery) ? "pay" : "pincode" });
 
   const order = await createOrder({ user: req.user, customer, address, delivery, pay, items: b.items, couponCode: clean(b.coupon, 40).toUpperCase() || null });
 
@@ -63,23 +75,43 @@ r.post("/orders", async (req, res) => {
 r.post("/payments/verify", async (req, res) => {
   const o = await getOrder(clean(req.body.orderNo, 20));
   if (!canSee(req, o, req.body.key)) throw notFound("Order not found");
-  if (o.payment_status === "paid") return res.json({ order: await orderOut(o) });
-  const ok = o.razorpay_order_id === req.body.razorpay_order_id && signatureOk({
-    orderId: req.body.razorpay_order_id, paymentId: req.body.razorpay_payment_id, signature: req.body.razorpay_signature,
-  });
-  if (!ok) {
-    await db.prepare("UPDATE orders SET payment_status = 'failed' WHERE id = ? AND payment_status = 'pending'").run(o.id);
-    throw new HttpError(400, "We couldn't confirm this payment. If money was taken, it will be refunded.");
+  if (o.payment_status === "paid") return res.json({ order: await orderOut(o), paid: true });
+
+  // 1) the browser brought Razorpay's signed reply
+  let paymentId = null;
+  if (req.body.razorpay_signature) {
+    const ok = o.razorpay_order_id === req.body.razorpay_order_id && signatureOk({
+      orderId: req.body.razorpay_order_id, paymentId: req.body.razorpay_payment_id, signature: req.body.razorpay_signature,
+    });
+    if (ok) paymentId = clean(req.body.razorpay_payment_id, 60);
   }
-  // only the first confirmation counts (a double click can't add the event or the email twice)
+  // 2) otherwise (popup closed, bank redirect, lost connection…) ask Razorpay directly
+  if (!paymentId && o.razorpay_order_id) {
+    const p = await findPaidPayment(o.razorpay_order_id, o.total);
+    if (p) paymentId = p.id;
+  }
+
+  if (!paymentId) {
+    // only a forged / mismatched signature counts as failed; "not paid yet" leaves the order waiting
+    if (req.body.razorpay_signature) {
+      await db.prepare("UPDATE orders SET payment_status = 'failed' WHERE id = ? AND payment_status = 'pending'").run(o.id);
+      throw new HttpError(400, "We couldn't confirm this payment. If money was taken, it will be refunded.");
+    }
+    return res.json({ order: await orderOut(o), paid: false });
+  }
+  await markPaid(o, paymentId);
+  res.json({ order: await orderOut(await getOrder(o.no)), paid: true });
+});
+
+/* only the first confirmation counts (a double click or a retry can't add the event or the email twice) */
+async function markPaid(o, paymentId) {
   const { changes } = await db.prepare("UPDATE orders SET payment_status = 'paid', razorpay_payment_id = ? WHERE id = ? AND payment_status != 'paid'")
-    .run(clean(req.body.razorpay_payment_id, 60), o.id);
+    .run(paymentId, o.id);
   if (changes) {
     await addEvent(o.id, "confirmed", "Payment received.");
     mailOrderPlaced(o.no);
   }
-  res.json({ order: await orderOut(await getOrder(o.no)) });
-});
+}
 
 /* ---------- my orders ---------- */
 r.get("/orders/mine", requireUser, async (req, res) => {

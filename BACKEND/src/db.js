@@ -278,6 +278,10 @@ CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+-- courier: the last scan reported by Delhivery (shown in the admin) and when it was checked
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS courier_status TEXT NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS courier_checked_at TEXT;
+
 CREATE TABLE IF NOT EXISTS admin_log (
   id      SERIAL PRIMARY KEY,
   user_id INTEGER,

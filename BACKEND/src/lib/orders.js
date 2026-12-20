@@ -175,7 +175,9 @@ export async function orderOut(o) {
     address: { line1: o.line1, line2: o.line2, city: o.city, state: o.state, pincode: o.pincode },
     delivery: o.delivery, pay: o.pay, paymentStatus: o.payment_status,
     subtotal: o.subtotal, shipping: o.shipping, express: o.express, discount: o.discount, coupon: o.coupon, total: o.total,
-    courier: o.courier, trackingNo: o.tracking_no, arrivesBy: new Date(end).toISOString(),
+    courier: o.courier, trackingNo: o.tracking_no,
+    trackUrl: o.tracking_no && /delhivery/i.test(o.courier) ? `https://www.delhivery.com/track-v2/package/${encodeURIComponent(o.tracking_no)}` : null,
+    arrivesBy: new Date(end).toISOString(),
     canCancel: ["placed", "confirmed", "packed"].includes(o.status),
     items, events, steps,
   };

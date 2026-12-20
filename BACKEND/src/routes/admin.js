@@ -14,6 +14,7 @@ import { getCatalog, saveCatalog } from "../lib/catalog.js";
 import { getSizeChart, saveSizeChart } from "../lib/sizechart.js";
 import { saveImage } from "../lib/uploads.js";
 import { mailOrderStatus, sendRestockAlerts } from "../lib/notify.js";
+import * as delhivery from "../lib/delhivery.js";
 import { mailStatus, sendMail, testMail } from "../lib/mail.js";
 
 const r = Router();
@@ -159,9 +160,16 @@ r.get("/orders", async (req, res) => {
 r.get("/orders/:no", async (req, res) => {
   const o = await getOrder(clean(req.params.no, 20));
   const others = (await db.prepare("SELECT COUNT(*) AS n FROM orders WHERE lower(email) = lower(?) AND id != ?").get(o.email, o.id)).n;
-  res.json({ order: { ...(await orderOut(o)), adminNote: o.admin_note, previousOrders: others,
-    razorpayOrderId: o.razorpay_order_id, razorpayPaymentId: o.razorpay_payment_id } });
+  res.json({ order: await adminOrderOut(o, { previousOrders: others }) });
 });
+
+/* the admin's view of one order: the shopper's view + private fields + courier details */
+async function adminOrderOut(o, extra = {}) {
+  return { ...(await orderOut(o)), adminNote: o.admin_note, ...extra,
+    razorpayOrderId: o.razorpay_order_id, razorpayPaymentId: o.razorpay_payment_id,
+    courierStatus: o.courier_status || "", courierCheckedAt: o.courier_checked_at || null,
+    delhivery: /delhivery/i.test(o.courier) && o.tracking_no ? { awb: o.tracking_no, trackUrl: delhivery.trackUrl(o.tracking_no) } : null };
+}
 
 /* move one order forward (fills in skipped steps so the tracking line has no gaps) */
 async function moveOrder(o, next, note) {
@@ -182,6 +190,10 @@ r.patch("/orders/:no", async (req, res) => {
   const o = await getOrder(clean(req.params.no, 20));
   const next = clean(req.body.status, 30);
   await moveOrder(o, next, clean(req.body.note, 200));     // checks first, so a refused move changes nothing
+  if (next === "cancelled" && o.tracking_no && /delhivery/i.test(o.courier) && config.delhivery.enabled) {
+    try { await delhivery.cancelShipment(o.tracking_no); await log(req, "order.unship", o.no, `Delhivery AWB ${o.tracking_no} cancelled`); }
+    catch (err) { await log(req, "order.unship", o.no, `couldn't cancel Delhivery AWB ${o.tracking_no}: ${err.message}`); }
+  }
   const courier = req.body.courier !== undefined ? clean(req.body.courier, 60) : o.courier;
   const trackingNo = req.body.trackingNo !== undefined ? clean(req.body.trackingNo, 60) : o.tracking_no;
   const adminNote = req.body.adminNote !== undefined ? clean(req.body.adminNote, 1000) : o.admin_note;
@@ -198,7 +210,74 @@ r.patch("/orders/:no", async (req, res) => {
     if (next === "cancelled") sendRestockAlerts();
   }
   const fresh = await getOrder(o.no);
-  res.json({ order: { ...(await orderOut(fresh)), adminNote: fresh.admin_note } });
+  res.json({ order: await adminOrderOut(fresh) });
+});
+
+/* ---------- Delhivery courier ---------- */
+r.get("/delhivery", (_req, res) => {
+  const d = config.delhivery;
+  res.json({ enabled: d.enabled, staging: d.staging, pickup: d.pickup, weight: d.weight });
+});
+
+// book the shipment → AWB comes back, order moves to Packed
+r.post("/orders/:no/ship", async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (o.status === "cancelled") throw bad("This order is cancelled");
+  if (o.payment_status === "pending" || o.payment_status === "failed") throw bad("This order hasn't been paid yet");
+  if (o.tracking_no) throw bad(`Already booked — AWB ${o.tracking_no}. Cancel that shipment first to book again.`);
+  if (STATUSES.indexOf(o.status) >= STATUSES.indexOf("shipped")) throw bad("This order has already shipped");
+  const weight = int(req.body.weight ?? config.delhivery.weight, "weight", { min: 50, max: 30000 });
+  const mode = req.body.mode === "Express" ? "Express" : req.body.mode === "Surface" ? "Surface" : (o.delivery === "express" ? "Express" : "Surface");
+  const items = await db.prepare("SELECT name, size, qty FROM order_items WHERE order_id = ? ORDER BY id").all(o.id);
+
+  const awb = await delhivery.createShipment(o, items, { weight, mode });
+  await db.prepare("UPDATE orders SET courier = 'Delhivery', tracking_no = ?, courier_status = 'Manifested', courier_checked_at = hag_now(), updated_at = hag_now() WHERE id = ?")
+    .run(awb, o.id);
+  if (STATUSES.indexOf(o.status) < STATUSES.indexOf("packed")) {
+    await moveOrder(o, "packed", "Packed and booked with Delhivery.");
+    mailOrderStatus(o.no);
+  }
+  await log(req, "order.ship", o.no, `Delhivery ${mode} ${weight} g · AWB ${awb}`);
+  res.json({ order: await adminOrderOut(await getOrder(o.no)), awb });
+});
+
+// check the courier now (also runs by itself every DELHIVERY_SYNC_MINUTES)
+r.post("/orders/:no/track", async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (!o.tracking_no || !/delhivery/i.test(o.courier)) throw bad("This order has no Delhivery shipment");
+  const fresh = await delhivery.syncOrder(o);
+  res.json({ order: await adminOrderOut(fresh) });
+});
+
+// cancel the booked shipment (before pickup) — the order itself stays
+r.post("/orders/:no/unship", async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (!o.tracking_no || !/delhivery/i.test(o.courier)) throw bad("This order has no Delhivery shipment");
+  if (STATUSES.indexOf(o.status) >= STATUSES.indexOf("shipped")) throw bad("The courier already has this parcel — it can't be cancelled from here");
+  await delhivery.cancelShipment(o.tracking_no);
+  await db.prepare("UPDATE orders SET tracking_no = '', courier_status = '', courier_checked_at = NULL, updated_at = hag_now() WHERE id = ?").run(o.id);
+  await log(req, "order.unship", o.no, `Delhivery AWB ${o.tracking_no} cancelled`);
+  res.json({ order: await adminOrderOut(await getOrder(o.no)) });
+});
+
+r.get("/orders/:no/label", async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (!o.tracking_no || !/delhivery/i.test(o.courier)) throw bad("This order has no Delhivery shipment");
+  const url = await delhivery.labelLink(o.tracking_no);
+  if (!url) throw bad("Delhivery didn't send a label link — print it from the Delhivery One panel (Shipments → AWB " + o.tracking_no + ")");
+  res.json({ url });
+});
+
+// ask the courier to come and collect today's / tomorrow's parcels
+r.post("/delhivery/pickup", async (req, res) => {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.date)) ? req.body.date : null;
+  const time = /^\d{2}:\d{2}$/.test(String(req.body.time)) ? req.body.time + ":00" : null;
+  if (!date) throw bad("Choose a pickup date", { field: "date" });
+  if (!time) throw bad("Choose a pickup time", { field: "time" });
+  const count = int(req.body.count, "count", { min: 1, max: 500 });
+  const out = await delhivery.requestPickup({ date, time, count });
+  await log(req, "delhivery.pickup", date, `${count} parcel${count > 1 ? "s" : ""} at ${time.slice(0, 5)}`);
+  res.json({ ok: true, pickupId: out.pickup_id || null });
 });
 
 /* change many orders at once */

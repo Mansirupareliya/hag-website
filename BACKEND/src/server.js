@@ -16,6 +16,7 @@ import orderRoutes from "./routes/orders.js";
 import adminRoutes from "./routes/admin.js";
 import communityRoutes from "./routes/community.js";
 import { seo } from "./lib/seo.js";
+import { startTrackingTimer } from "./lib/delhivery.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -36,6 +37,8 @@ app.use(helmet({
     },
   },
   crossOriginEmbedderPolicy: false,
+  // Razorpay opens the bank / card OTP page in a popup; "same-origin" (Helmet's default) cuts it off and leaves it blank
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
 }));
 
 /* ---------- API ---------- */
@@ -137,9 +140,11 @@ async function ensureAdmin() {
 }
 
 await ensureAdmin();
+startTrackingTimer();
 app.listen(config.port, () => {
   console.log(`\n  HAG™ is running →  http://localhost:${config.port}`);
   console.log(`  Admin dashboard  →  http://localhost:${config.port}/admin.html`);
   console.log(`  Database: PostgreSQL (${new URL(config.databaseUrl).host}${new URL(config.databaseUrl).pathname})`);
-  console.log(`  Online payments: ${config.razorpay.enabled ? "Razorpay ON" : "off (Cash on delivery only — add Razorpay keys to .env)"}\n`);
+  console.log(`  Online payments: ${config.razorpay.enabled ? "Razorpay ON" : "off (Cash on delivery only — add Razorpay keys to .env)"}`);
+  console.log(`  Courier: ${config.delhivery.enabled ? `Delhivery ON${config.delhivery.staging ? " (staging / test)" : ""} · pickup "${config.delhivery.pickup}"` : "off (add DELHIVERY_TOKEN and DELHIVERY_PICKUP to .env)"}\n`);
 });

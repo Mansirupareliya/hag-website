@@ -388,7 +388,7 @@
         </span>
       </div>
       <div class="trk-ends mono tiny"><span>PLACED</span><span>DELIVERED</span></div>
-      ${o.trackingNo ? `<p class="trk-awb mono tiny">${o.courier || "COURIER"} · AWB <b>${o.trackingNo}</b></p>` : ""}`;
+      ${o.trackingNo ? `<p class="trk-awb mono tiny">${o.courier || "COURIER"} · AWB <b>${o.trackingNo}</b>${o.trackUrl ? ` · <a href="${o.trackUrl}" target="_blank" rel="noopener">TRACK ON DELHIVERY ↗</a>` : ""}</p>` : ""}`;
     $("#trkCard", wrap).classList.toggle("cancelled", tl.cancelled);
 
     $("#trkLine", wrap).innerHTML = tl.steps.map((s, n) => `

@@ -46,3 +46,11 @@ services:
         sync: false          # leave empty for Cash on delivery only
       - key: RAZORPAY_KEY_SECRET
         sync: false
+      - key: DELHIVERY_TOKEN
+        sync: false          # Delhivery API token — leave empty to switch the courier integration off
+      - key: DELHIVERY_PICKUP
+        sync: false          # pickup / warehouse name exactly as registered with Delhivery
+      - key: DELHIVERY_ENV
+        value: ""            # "staging" for Delhivery's test server
+      - key: DELHIVERY_DEFAULT_WEIGHT
+        value: "500"
