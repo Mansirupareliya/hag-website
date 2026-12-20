@@ -1,39 +1,31 @@
-# Render blueprint — creates the whole HAG shop in one go:
-#   hag-db    PostgreSQL database
-#   hag-shop  Node.js backend, which also serves the FRONTEND website
-#   hag-data  persistent disk for uploaded photos (BACKEND/data)
+# Render blueprint — FREE setup (no card needed)
+#   hag-shop  Node.js backend on Render's free plan; it also serves the FRONTEND website
+#   database  PostgreSQL on Neon (https://neon.tech, free forever) — paste its link as DATABASE_URL
+#
+# Free-plan limits:
+#   - the site sleeps after 15 minutes without visitors; the next visit takes ~1 minute to wake it
+#   - no persistent disk: photos uploaded in the admin are lost when the server restarts or redeploys.
+#     Put product photos in FRONTEND/assets/ and push to GitHub instead.
+#
 # Render → New → Blueprint → pick this repo. You'll be asked for the values marked sync: false.
-
-databases:
-  - name: hag-db
-    databaseName: hag
-    user: hag
-    plan: basic-256mb        # paid; "free" works for testing but is deleted after 30 days
-    region: singapore        # closest Render region to India
 
 services:
   - type: web
     name: hag-shop
     runtime: node
-    plan: starter            # a persistent disk needs a paid plan
+    plan: free
     region: singapore
     rootDir: BACKEND
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: hag-data
-      mountPath: /opt/render/project/src/BACKEND/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        fromDatabase:
-          name: hag-db
-          property: connectionString
+        sync: false          # the Neon connection link (postgresql://…neon.tech/neondb?sslmode=require)
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_NAME
@@ -43,7 +35,7 @@ services:
       - key: ADMIN_PASSWORD
         sync: false          # a strong password
       - key: SITE_URL
-        sync: false          # e.g. https://hag-shop.onrender.com (or your own domain later)
+        sync: false          # e.g. https://hag-shop.onrender.com
       - key: FREE_SHIPPING_ABOVE
         value: "2999"
       - key: SHIPPING_STANDARD
