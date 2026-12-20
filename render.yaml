@@ -1,0 +1,56 @@
+# Render blueprint — creates the whole HAG shop in one go:
+#   hag-db    PostgreSQL database
+#   hag-shop  Node.js backend, which also serves the FRONTEND website
+#   hag-data  persistent disk for uploaded photos (BACKEND/data)
+# Render → New → Blueprint → pick this repo. You'll be asked for the values marked sync: false.
+
+databases:
+  - name: hag-db
+    databaseName: hag
+    user: hag
+    plan: basic-256mb        # paid; "free" works for testing but is deleted after 30 days
+    region: singapore        # closest Render region to India
+
+services:
+  - type: web
+    name: hag-shop
+    runtime: node
+    plan: starter            # a persistent disk needs a paid plan
+    region: singapore
+    rootDir: BACKEND
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: hag-data
+      mountPath: /opt/render/project/src/BACKEND/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hag-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_NAME
+        value: HAG Admin
+      - key: ADMIN_EMAIL
+        sync: false          # your admin login email
+      - key: ADMIN_PASSWORD
+        sync: false          # a strong password
+      - key: SITE_URL
+        sync: false          # e.g. https://hag-shop.onrender.com (or your own domain later)
+      - key: FREE_SHIPPING_ABOVE
+        value: "2999"
+      - key: SHIPPING_STANDARD
+        value: "99"
+      - key: SHIPPING_EXPRESS
+        value: "149"
+      - key: RAZORPAY_KEY_ID
+        sync: false          # leave empty for Cash on delivery only
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
