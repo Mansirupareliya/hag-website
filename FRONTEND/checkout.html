@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Checkout</title>
+  <meta name="description" content="Checkout — HAG Stripe Track pants." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="checkout.css" />
+  <script src="boot.js"></script>
+</head>
+<body class="loaded co-page">
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="index.html" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Bag">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main class="co">
+    <div class="co-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="co-top">
+      <a href="index.html#collection" class="back-link mono tiny" id="coBack"><span class="bl-arrow">←</span> CONTINUE SHOPPING</a>
+      <ol class="steps" id="steps">
+        <li class="done" data-step="0"><b>01</b><span>BAG</span></li>
+        <li class="now" data-step="1"><b>02</b><span>DETAILS</span></li>
+        <li data-step="2"><b>03</b><span>PAYMENT</span></li>
+        <li data-step="3"><b>04</b><span>DONE</span></li>
+      </ol>
+    </div>
+
+    <h1 class="co-title"><span>CHECK</span><span class="co-out">OUT</span></h1>
+
+    <!-- empty bag -->
+    <section class="co-empty glass" id="coEmpty" hidden>
+      <div class="logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+      <p>Your bag is empty — add a pair first.</p>
+      <a href="index.html#collection" class="bag-shop">SHOP TRACK PANTS →</a>
+    </section>
+
+    <div class="co-grid" id="coGrid">
+      <!-- ============ FORM ============ -->
+      <form class="co-form" id="coForm" novalidate>
+
+        <section class="co-card glass" data-step="1" style="--d:0">
+          <header class="co-card-head"><span class="co-no">01</span><h2>CONTACT</h2></header>
+          <div class="fields">
+            <label class="field full"><input name="name" autocomplete="name" placeholder=" " required /><span>Full name</span><em>Please enter your name</em></label>
+            <label class="field phone"><i class="pre">+91</i><input name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder=" " required /><span>Mobile number</span><em>Enter a 10-digit mobile number</em></label>
+            <label class="field"><input name="email" type="email" autocomplete="email" placeholder=" " required /><span>Email</span><em>Enter a valid email</em></label>
+          </div>
+        </section>
+
+        <section class="co-card glass" data-step="1" style="--d:1">
+          <header class="co-card-head"><span class="co-no">02</span><h2>SHIPPING ADDRESS</h2></header>
+          <div class="fields">
+            <label class="field full"><input name="line1" autocomplete="address-line1" placeholder=" " required /><span>House no., building, street</span><em>Please enter your address</em></label>
+            <label class="field full"><input name="line2" autocomplete="address-line2" placeholder=" " /><span>Area, landmark (optional)</span></label>
+            <label class="field"><input name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder=" " required /><span>Pincode</span><em>Enter a 6-digit pincode</em></label>
+            <label class="field"><input name="city" autocomplete="address-level2" placeholder=" " required /><span>City</span><em>Please enter your city</em></label>
+            <label class="field full select"><select name="state" autocomplete="address-level1" required><option value="" selected disabled></option></select><span>State</span><em>Please choose your state</em></label>
+          </div>
+        </section>
+
+        <section class="co-card glass" data-step="1" style="--d:2">
+          <header class="co-card-head"><span class="co-no">03</span><h2>DELIVERY</h2></header>
+          <div class="choices two">
+            <label class="choice"><input type="radio" name="delivery" value="standard" checked />
+              <span class="ch-body"><span class="ch-radio"></span><b>STANDARD</b><small id="stdDays">3–5 working days</small><i id="stdPrice">₹99</i></span>
+            </label>
+            <label class="choice"><input type="radio" name="delivery" value="express" />
+              <span class="ch-body"><span class="ch-radio"></span><b>EXPRESS</b><small id="expDays">1–2 working days</small><i id="expPrice">+₹149</i></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="co-card glass" data-step="2" style="--d:3">
+          <header class="co-card-head"><span class="co-no">04</span><h2>PAYMENT</h2></header>
+          <div class="choices three">
+            <label class="choice"><input type="radio" name="pay" value="upi" checked />
+              <span class="ch-body"><span class="ch-radio"></span>
+                <svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>
+                <b>UPI</b><small>GPay, PhonePe, Paytm</small></span>
+            </label>
+            <label class="choice"><input type="radio" name="pay" value="card" />
+              <span class="ch-body"><span class="ch-radio"></span>
+                <svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>
+                <b>CARD</b><small>Debit / credit card</small></span>
+            </label>
+            <label class="choice"><input type="radio" name="pay" value="cod" />
+              <span class="ch-body"><span class="ch-radio"></span>
+                <svg class="ch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v6M18 9v6"/></svg>
+                <b>CASH</b><small>Pay on delivery</small></span>
+            </label>
+          </div>
+          <p class="pay-note mono tiny" id="payNote">You'll pay securely on the next screen. No payment is taken on this page.</p>
+        </section>
+      </form>
+
+      <!-- ============ SUMMARY ============ -->
+      <aside class="co-sum glass" id="coSum">
+        <header class="co-sum-head">
+          <h2>ORDER SUMMARY</h2>
+          <button type="button" class="edit-bag mono tiny" id="editBag">EDIT BAG</button>
+        </header>
+        <div class="sum-list" id="sumList"></div>
+        <form class="promo" id="promoForm" novalidate>
+          <input name="code" id="promoCode" placeholder="Promo code" autocomplete="off" maxlength="30" aria-label="Promo code" />
+          <button type="submit" id="promoBtn">APPLY</button>
+        </form>
+        <p class="promo-msg" id="promoMsg" role="status"></p>
+        <div class="sum-rows">
+          <div class="bag-row"><span>Subtotal</span><b id="sSub">₹0</b></div>
+          <div class="bag-row dim"><span>Shipping</span><span id="sShip">₹0</span></div>
+          <div class="bag-row dim" id="sExpRow" hidden><span>Express delivery</span><span id="sExp">₹0</span></div>
+          <div class="bag-row disc" id="sDiscRow" hidden><span>Discount <small id="sDiscCode"></small></span><span id="sDisc">−₹0</span></div>
+          <div class="bag-row total"><span>Total <small>(incl. GST)</small></span><b id="sTotal">₹0</b></div>
+        </div>
+        <button type="submit" form="coForm" class="place" id="placeBtn">
+          <span class="place-fill"></span>
+          <span class="place-text">PLACE ORDER · <b id="placeAmt">₹0</b></span>
+          <span class="bn-arrow"></span>
+        </button>
+        <ul class="sum-perks mono tiny">
+          <li>✦ FREE SHIPPING ABOVE <span id="freeAbove">₹2,999</span></li>
+          <li>✦ EASY 7-DAY EXCHANGE</li>
+          <li>✦ SECURE CHECKOUT</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ============ SUCCESS ============ -->
+  <div class="co-done" id="done" aria-hidden="true">
+    <div class="done-burst"></div>
+    <div class="done-card glass" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <svg class="done-check" viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" /><path d="M24 41l11 11 22-24" /></svg>
+      <p class="mono tiny done-kicker">THANK YOU, <span id="doneName">FRIEND</span></p>
+      <h2 class="done-title" id="doneTitle">ORDER PLACED</h2>
+      <p class="done-no mono">ORDER <b id="doneNo">#HAG-000000</b></p>
+      <div class="done-info">
+        <div><small class="mono tiny">TOTAL</small><b id="doneTotal">₹0</b></div>
+        <div><small class="mono tiny">PAYMENT</small><b id="donePay">UPI</b></div>
+        <div><small class="mono tiny">ARRIVES BY</small><b id="doneDate">—</b></div>
+      </div>
+      <p class="done-addr" id="doneAddr"></p>
+      <a href="index.html" class="bag-checkout done-home"><span>BACK TO HAG</span><span class="bn-arrow"></span></a>
+    </div>
+  </div>
+
+  <div class="toast mono" id="toast"></div>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>

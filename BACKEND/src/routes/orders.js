@@ -1,0 +1,105 @@
+/* /api/orders + /api/payments */
+import crypto from "node:crypto";
+import { Router } from "express";
+import { db } from "../db.js";
+import { config } from "../config.js";
+import { requireUser } from "../lib/auth.js";
+import { HttpError, bad, notFound, email, phone, text, oneOf, clean } from "../lib/http.js";
+import { createOrder, cancelOrder, getOrder, orderOut, addEvent, guestKey } from "../lib/orders.js";
+import { mailOrderPlaced, mailOrderStatus, sendRestockAlerts } from "../lib/notify.js";
+import { createRazorpayOrder, signatureOk } from "../lib/razorpay.js";
+
+const r = Router();
+
+const INDIAN_STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand",
+  "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha",
+  "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
+
+/* only the owner (or an admin) may see an order; guests get a one-time key for theirs */
+function canSee(req, o, key) {
+  if (req.user && (req.user.role === "admin" || o.user_id === req.user.id)) return true;
+  return Boolean(key) && o.user_id === null && key === guestKey(o);
+}
+
+/* ---------- place an order ---------- */
+r.post("/orders", async (req, res) => {
+  const b = req.body || {};
+  const c = b.customer || {}, a = b.address || {};
+  const customer = {
+    name: text(c.name, "name", { min: 2, max: 80, label: "name" }),
+    email: email(c.email),
+    phone: phone(c.phone),
+  };
+  const address = {
+    line1: text(a.line1, "line1", { min: 4, max: 160, label: "address" }),
+    line2: clean(a.line2, 160),
+    city: text(a.city, "city", { min: 2, max: 60, label: "city" }),
+    state: oneOf(a.state, INDIAN_STATES, "state"),
+    pincode: /^[1-9]\d{5}$/.test(String(a.pincode)) ? String(a.pincode) : (() => { throw bad("Enter a 6-digit pincode", { field: "pincode" }); })(),
+  };
+  const delivery = oneOf(b.delivery, ["standard", "express"], "delivery");
+  const pay = oneOf(b.pay, ["upi", "card", "cod"], "payment method");
+  if (pay !== "cod" && !config.razorpay.enabled) throw bad("Online payment isn't set up yet — please choose Cash on delivery", { field: "pay" });
+
+  const order = await createOrder({ user: req.user, customer, address, delivery, pay, items: b.items, couponCode: clean(b.coupon, 40).toUpperCase() || null });
+
+  let razorpay = null;
+  if (pay !== "cod") {
+    try {
+      const rp = await createRazorpayOrder({ amount: order.total, receipt: order.no });
+      await db.prepare("UPDATE orders SET razorpay_order_id = ? WHERE id = ?").run(rp.id, order.id);
+      razorpay = { keyId: config.razorpay.keyId, orderId: rp.id, amount: rp.amount, currency: rp.currency };
+    } catch (err) {
+      await cancelOrder(order, "Payment could not be started.");
+      throw err;
+    }
+  }
+  if (pay === "cod") mailOrderPlaced(order.no);           // online orders: once the payment is confirmed
+  res.status(201).json({ order: await orderOut(await getOrder(order.no)), razorpay, key: order.user_id ? null : guestKey(order) });
+});
+
+/* ---------- confirm an online payment ---------- */
+r.post("/payments/verify", async (req, res) => {
+  const o = await getOrder(clean(req.body.orderNo, 20));
+  if (!canSee(req, o, req.body.key)) throw notFound("Order not found");
+  if (o.payment_status === "paid") return res.json({ order: await orderOut(o) });
+  const ok = o.razorpay_order_id === req.body.razorpay_order_id && signatureOk({
+    orderId: req.body.razorpay_order_id, paymentId: req.body.razorpay_payment_id, signature: req.body.razorpay_signature,
+  });
+  if (!ok) {
+    await db.prepare("UPDATE orders SET payment_status = 'failed' WHERE id = ? AND payment_status = 'pending'").run(o.id);
+    throw new HttpError(400, "We couldn't confirm this payment. If money was taken, it will be refunded.");
+  }
+  // only the first confirmation counts (a double click can't add the event or the email twice)
+  const { changes } = await db.prepare("UPDATE orders SET payment_status = 'paid', razorpay_payment_id = ? WHERE id = ? AND payment_status != 'paid'")
+    .run(clean(req.body.razorpay_payment_id, 60), o.id);
+  if (changes) {
+    await addEvent(o.id, "confirmed", "Payment received.");
+    mailOrderPlaced(o.no);
+  }
+  res.json({ order: await orderOut(await getOrder(o.no)) });
+});
+
+/* ---------- my orders ---------- */
+r.get("/orders/mine", requireUser, async (req, res) => {
+  const rows = await db.prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC").all(req.user.id);
+  res.json({ orders: await Promise.all(rows.map(orderOut)) });
+});
+
+r.get("/orders/:no", async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (!canSee(req, o, req.query.key)) throw notFound("Order not found");
+  res.json({ order: await orderOut(o) });
+});
+
+r.post("/orders/:no/cancel", requireUser, async (req, res) => {
+  const o = await getOrder(clean(req.params.no, 20));
+  if (!canSee(req, o)) throw notFound("Order not found");
+  const done = await cancelOrder(o, "Cancelled by you.");
+  mailOrderStatus(o.no);
+  sendRestockAlerts();
+  res.json({ order: await orderOut(done) });
+});
+
+export default r;

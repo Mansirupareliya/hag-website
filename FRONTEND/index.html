@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Define Your Style, Own Your Identity</title>
+  <meta name="description" content="HAG is more than just a clothing brand. Premium quality, exceptional comfort, contemporary designs and timeless elegance." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <!-- show the 0–100 loader only on the first visit of a session -->
+  <script src="boot.js" data-page="home"></script>
+</head>
+<body class="is-loading">
+
+  <!-- ============ PRELOADER ============ -->
+  <div class="preloader" id="preloader">
+    <div class="pre-inner">
+      <div class="logo pre-logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+      <div class="pre-bar"><span id="preBar"></span></div>
+      <div class="pre-meta mono"><span>DEFINE YOUR STYLE</span><span><b id="preCount">000</b>%</span></div>
+    </div>
+    <div class="pre-curtain"></div>
+  </div>
+
+  <!-- ============ CURSOR ============ -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="#top" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="circle-btn menu-btn magnetic" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU OVERLAY ============ -->
+  <div class="menu" id="menu">
+    <div class="menu-blinds" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    <div class="menu-content">
+      <div class="menu-left">
+        <p class="menu-label mono">( MENU )</p>
+        <nav class="menu-links">
+          <a href="#top" class="menu-link" style="--i:0" data-tag="NEW DROP — SS26"><small>01</small><span class="ml-text"><span>Home</span></span><i class="ml-arrow">→</i></a>
+          <a href="#collection" class="menu-link" style="--i:1" data-tag="COTTON · LINEN · DENIM" data-fab="dot" data-fab-attr="data-tag"><small>02</small><span class="ml-text"><span>Track Pants</span></span><i class="ml-arrow">→</i></a>
+          <a href="about.html" class="menu-link" style="--i:2" data-tag="OWN YOUR IDENTITY"><small>03</small><span class="ml-text"><span>About</span></span><i class="ml-arrow">→</i></a>
+          <a href="lookbook.html" class="menu-link" style="--i:3" data-tag="SEE THE LOOKS"><small>04</small><span class="ml-text"><span>Lookbook</span></span><i class="ml-arrow">→</i></a>
+          <a href="contact.html" class="menu-link" style="--i:4" data-tag="GET IN TOUCH"><small>05</small><span class="ml-text"><span>Contact</span></span><i class="ml-arrow">→</i></a>
+        </nav>
+      </div>
+      <div class="menu-right">
+        <div class="menu-visual">
+          <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+          <span class="mv-tag mono" id="mvTag">NEW DROP — SS26</span>
+        </div>
+        <p class="menu-info mono">HAG™ STRIPE TRACK<br /><span data-fab="slash">COTTON / LINEN / DENIM</span></p>
+      </div>
+    </div>
+    <div class="menu-foot mono"><span>HAG™ — OWN YOUR IDENTITY</span><span><a href="#">Instagram</a> / <a href="#">X</a> / <a href="#">Pinterest</a></span></div>
+  </div>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero-top mono">
+        <span class="reveal-up" data-delay="0">[ SS—26 ]</span>
+        <span class="reveal-up" data-delay="1">DROP 01 / MADE FOR THE BOLD</span>
+        <span class="reveal-up" data-delay="2">SCROLL ↓</span>
+      </div>
+
+      <div class="hero-grid">
+        <h1 class="hero-title">
+          <span class="line"><span class="line-in">DEFINE YOUR</span></span>
+          <span class="line"><span class="line-in">STYLE<i class="hl">,</i> OWN</span></span>
+          <span class="line"><span class="line-in">YOUR <span class="lime-word">IDENTITY.</span></span></span>
+        </h1>
+
+        <!-- 3D product -->
+        <div class="hero-3d" id="hero3d" aria-label="HAG stripe track pant in 3D">
+          <div class="p3d-glow"></div>
+          <svg class="p3d-ring" viewBox="0 0 300 300" aria-hidden="true">
+            <defs><path id="ringPath" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0" /></defs>
+            <text><textPath href="#ringPath" data-fab="ring">HAG™ STRIPE TRACK ✦ COTTON ✦ LINEN ✦ DENIM ✦ OWN YOUR IDENTITY ✦</textPath></text>
+          </svg>
+          <div class="p3d-float">
+            <div class="p3d-tilt" id="p3dTilt">
+              <div class="p3d-spin" id="p3dSpin">
+                <div class="p3d-slab"></div>
+                <div class="p3d-card">
+                  <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+                  <div class="p3d-shine"></div>
+                </div>
+                <span class="p3d-chip c1 mono"><b class="dot" id="p3dDot"></b><span id="p3dFabric">COTTON</span></span>
+                <span class="p3d-chip c2 mono">₹<span id="p3dPrice">1,999</span></span>
+                <span class="p3d-chip c3 logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></span>
+              </div>
+            </div>
+          </div>
+          <div class="p3d-shadow"></div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <p class="hero-copy reveal-up" data-delay="3">
+          The HAG Stripe Track — one signature wide-leg silhouette, made in <span data-fab="count-word">three</span> fabric<span data-fab="plural">s</span>:
+          <span data-fab="titles">soft cotton, breathable linen and rugged denim</span>. Comfort you can wear anywhere.
+        </p>
+        <div class="hero-actions reveal-up" data-delay="4">
+          <a href="#collection" class="btn btn-outline magnetic"><span><span data-fab="count-pad">03</span>&nbsp;FABRIC<span data-fab="plural" data-upper>S</span></span></a>
+          <a href="#collection" class="btn btn-lime magnetic">SHOP THE DROP <span class="arr">→</span></a>
+        </div>
+      </div>
+
+      <!-- the first three fabrics from admin → Catalog (photo + colour of each fabric's first product) -->
+      <div class="hero-cards" data-fab="cards">
+        <article class="feat-card" data-speed="0.06">
+          <div class="feat-img"><img src="assets/trackpant.webp" alt="HAG cotton track pant" loading="lazy" /></div>
+          <div class="feat-foot"><span><b>COTTON</b> — soft, everyday, all-season.</span><i class="dot" style="background:#d9d9d6"></i></div>
+        </article>
+        <article class="feat-card beige" data-speed="-0.04">
+          <div class="feat-img"><img src="assets/trackpant.webp" alt="HAG linen track pant" loading="lazy" /></div>
+          <div class="feat-foot"><span><b>LINEN</b> — light, breathable, made for summer.</span><i class="dot" style="background:#cdb994"></i></div>
+        </article>
+        <article class="feat-card dark" data-speed="0.08">
+          <div class="feat-img"><img src="assets/trackpant.webp" alt="HAG denim track pant" loading="lazy" /></div>
+          <div class="feat-foot"><span><b>DENIM</b> — rugged, structured, limited run.</span><i class="dot" style="background:#2c3e6b"></i></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee lime-band" data-marquee>
+      <div class="marquee-track" data-fab="marquee">
+        <span>STRIPE TRACK PANTS</span><b>✦</b><span>COTTON</span><b>✦</b><span>LINEN</span><b>✦</b><span>DENIM</span><b>✦</b><span>EXCEPTIONAL COMFORT</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- ============ COLLECTION ============ -->
+    <section class="collection" id="collection">
+      <div class="coll-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="col-head">
+        <h2 class="giant split" data-split>TRACK PANTS</h2>
+        <div class="col-side">
+          <p class="mono small reveal">ONE SIGNATURE STRIPE. <span data-fab="count-word" data-upper>THREE</span> FABRIC<span data-fab="plural" data-upper>S</span>. <span data-fab="colours-word" data-upper>TWELVE</span> COLOUR<span data-fab="colours-plural">S</span>. ELASTIC DRAWSTRING WAIST, SIDE POCKETS AND A RELAXED WIDE LEG.</p>
+          <div class="row-btns reveal">
+            <span class="btn btn-outline mono"><b id="prodCount">12</b>&nbsp;PRODUCTS</span>
+            <a href="size-guide.html" class="btn btn-lime magnetic">SIZE GUIDE <span class="arr">→</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters reveal">
+        <div class="chips" id="chips" data-fab="chips">
+          <button class="chip active" data-filter="all">ALL FABRICS</button>
+          <button class="chip" data-filter="cotton">COTTON</button>
+          <button class="chip" data-filter="linen">LINEN</button>
+          <button class="chip" data-filter="denim">DENIM</button>
+        </div>
+        <label class="search">
+          <input type="text" id="search" placeholder="SEARCH ..." autocomplete="off" />
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </label>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="empty mono" id="empty">NO PIECES MATCH — TRY ANOTHER SEARCH.</p>
+    </section>
+
+    <!-- ============ DARK FEATURE ============ -->
+    <section class="dark-sec" id="quality">
+      <div class="dark-grid">
+        <div class="dark-left">
+          <div class="mega lime-text"><span data-count="3" data-fab="count">0</span><small>FABRIC<span data-fab="plural" data-upper>S</span></small></div>
+          <p class="mono tiny dim" data-fab="slash-wide">COTTON &nbsp;/&nbsp; LINEN &nbsp;/&nbsp; DENIM</p>
+        </div>
+        <div class="dark-right">
+          <p class="dark-lead reveal">One track pant, made <span data-fab="count-word">three</span> way<span data-fab="plural">s</span>: <span data-fab="titles">cotton for every day, linen for the heat, denim for the street</span> — each with the HAG side stripe and a comfortable drawstring waist.</p>
+          <div class="feat-grid">
+            <div class="feat reveal"><small class="mono lime-text">01</small><h4>PREMIUM QUALITY</h4><p class="mono tiny dim">FABRICS SOURCED FROM CERTIFIED MILLS.</p></div>
+            <div class="feat reveal"><small class="mono lime-text">02</small><h4>EXCEPTIONAL COMFORT</h4><p class="mono tiny dim">SOFT HAND-FEEL, RELAXED STRUCTURED FITS.</p></div>
+            <div class="feat reveal"><small class="mono lime-text">03</small><h4>CONTEMPORARY DESIGN</h4><p class="mono tiny dim">CLEAN LINES, BOLD DETAILS, MODERN CUTS.</p></div>
+            <div class="feat reveal"><small class="mono lime-text">04</small><h4>TIMELESS ELEGANCE</h4><p class="mono tiny dim">MADE TO STAY IN YOUR WARDROBE FOR YEARS.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT / BRAND ============ -->
+    <section class="about" id="about">
+      <div class="pattern" id="pattern" aria-hidden="true"></div>
+      <div class="about-card">
+        <div class="logo about-logo reveal"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+        <p class="about-text" id="aboutText">HAG is more than just a clothing brand; it represents confidence, individuality, and modern fashion. Our vision is to create a unique fashion experience for people who believe in expressing themselves through style. Our mission is to make everyday fashion feel extraordinary with quality, creativity, and attention to detail.</p>
+        <p class="tagline reveal"><b>HAG</b> — <i>DEFINE YOUR STYLE, OWN YOUR IDENTITY.</i></p>
+      </div>
+    </section>
+
+    <!-- ============ LOOKBOOK (horizontal scroll) — replace each image with your own photo ============ -->
+    <section class="lookbook" id="lookbook">
+      <div class="lb-sticky">
+        <div class="lb-head">
+          <h2 class="giant split" data-split>LOOKBOOK</h2>
+          <span class="mono small">SS—26 / <b id="lbIndex">01</b> — 05</span>
+        </div>
+        <div class="lb-track" id="lbTrack">
+          <figure class="lb-item"><img src="assets/trackpant.webp" alt="Look 01" loading="lazy" /><figcaption><b>01</b><span>COTTON — GREY</span></figcaption></figure>
+          <figure class="lb-item"><img src="assets/trackpant.webp" alt="Look 02" loading="lazy" /><figcaption><b>02</b><span>COTTON — BLACK</span></figcaption></figure>
+          <figure class="lb-item"><img src="assets/trackpant.webp" alt="Look 03" loading="lazy" /><figcaption><b>03</b><span>LINEN — SAND</span></figcaption></figure>
+          <figure class="lb-item"><img src="assets/trackpant.webp" alt="Look 04" loading="lazy" /><figcaption><b>04</b><span>DENIM — INDIGO</span></figcaption></figure>
+          <figure class="lb-item"><img src="assets/trackpant.webp" alt="Look 05" loading="lazy" /><figcaption><b>05</b><span>OWN IT</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE 2 ============ -->
+    <div class="marquee dark-band reverse" data-marquee>
+      <div class="marquee-track">
+        <span class="logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></span><b>✦</b><span>OWN YOUR IDENTITY</span><b>✦</b><span class="logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></span><b>✦</b><span>DEFINE YOUR STYLE</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- ============ NEWSLETTER ============ -->
+    <section class="join" id="contact">
+      <div class="sec-head">
+        <span class="circle-btn sm"><span class="ham"></span></span>
+        <span class="badge sm"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></span>
+        <div class="dashed sec-bar mono"><span>JOIN THE CLUB</span></div>
+        <a href="#top" class="circle-btn sm magnetic">↑</a>
+      </div>
+      <div class="join-grid">
+        <h2 class="giant split" data-split>GET IN.</h2>
+        <form class="join-form reveal" id="joinForm">
+          <p class="mono small">EARLY ACCESS TO DROPS, MEMBERS-ONLY PRICING AND 10% OFF YOUR FIRST ORDER.</p>
+          <div class="field">
+            <input type="email" required placeholder="YOUR@EMAIL.COM" id="email" />
+            <button class="btn btn-lime magnetic" type="submit">SUBSCRIBE <span class="arr">→</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="foot-cols mono small">
+      <div data-fab="footer"><b>SHOP</b><a href="#collection">Cotton Track</a><a href="#collection">Linen Track</a><a href="#collection">Denim Track</a><a href="#collection">All Track Pants</a></div>
+      <div><b>HELP</b><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a><a href="size-guide.html">Size guide</a><a href="contact.html">Contact</a></div>
+      <div><b>FOLLOW</b><a href="#">Instagram</a><a href="#">X / Twitter</a><a href="#">Pinterest</a><a href="#">YouTube</a></div>
+      <div class="foot-note">HAG — DEFINE YOUR STYLE, OWN YOUR IDENTITY.</div>
+    </div>
+    <div class="foot-logo logo" id="footLogo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+    <div class="foot-bottom mono tiny"><span>© <span id="year"></span> HAG™. ALL RIGHTS RESERVED.</span><span class="foot-legal"><a href="about.html">ABOUT</a><a href="lookbook.html">LOOKBOOK</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></span></div>
+  </footer>
+
+  <div class="toast mono" id="toast"></div>
+
+  <!-- SVG filter used by the liquid glass card (refraction / wobble of the background) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="70" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="wish.js"></script>
+</body>
+</html>

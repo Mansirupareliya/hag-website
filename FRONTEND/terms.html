@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Terms of use</title>
+  <meta name="description" content="Terms of use for shopping at HAG — prices, orders, payments, reviews and more." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="help.css" />
+  <script src="boot.js"></script>
+</head>
+<body class="loaded hp-page" data-page="terms">
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="index.html" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="circle-btn menu-btn magnetic" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU OVERLAY ============ -->
+  <div class="menu" id="menu">
+    <div class="menu-blinds" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    <div class="menu-content">
+      <div class="menu-left">
+        <p class="menu-label mono">( MENU )</p>
+        <nav class="menu-links">
+          <a href="index.html" class="menu-link" style="--i:0" data-tag="NEW DROP — SS26"><small>01</small><span class="ml-text"><span>Home</span></span><i class="ml-arrow">→</i></a>
+          <a href="index.html#collection" class="menu-link" style="--i:1" data-tag="COTTON · LINEN · DENIM" data-fab="dot" data-fab-attr="data-tag"><small>02</small><span class="ml-text"><span>Track Pants</span></span><i class="ml-arrow">→</i></a>
+          <a href="size-guide.html" class="menu-link" style="--i:2" data-tag="FIND YOUR SIZE"><small>03</small><span class="ml-text"><span>Size guide</span></span><i class="ml-arrow">→</i></a>
+          <a href="lookbook.html" class="menu-link" style="--i:3" data-tag="SEE THE LOOKS"><small>04</small><span class="ml-text"><span>Lookbook</span></span><i class="ml-arrow">→</i></a>
+          <a href="contact.html" class="menu-link" style="--i:4" data-tag="WE'RE HERE TO HELP"><small>05</small><span class="ml-text"><span>Contact</span></span><i class="ml-arrow">→</i></a>
+        </nav>
+      </div>
+      <div class="menu-right">
+        <div class="menu-visual">
+          <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+          <span class="mv-tag mono" id="mvTag">NEW DROP — SS26</span>
+        </div>
+        <p class="menu-info mono">HAG™ STRIPE TRACK<br /><span data-fab="slash">COTTON / LINEN / DENIM</span></p>
+      </div>
+    </div>
+    <div class="menu-foot mono"><span>HAG™ — OWN YOUR IDENTITY</span><span><a href="#">Instagram</a> / <a href="#">X</a> / <a href="#">Pinterest</a></span></div>
+  </div>
+
+  <main class="hp">
+    <div class="hp-bg" aria-hidden="true"><i></i><i></i></div>
+    <div class="hp-wrap">
+      <nav class="hp-tabs hp-in" aria-label="Help"><a href="privacy.html">Privacy policy</a><a href="terms.html" class="on" aria-current="page">Terms of use</a><a href="returns.html">Returns &amp; exchange</a><a href="shipping.html">Shipping</a></nav>
+
+      <header class="hp-head">
+        <div>
+          <p class="hp-kicker mono hp-in" style="--d:1">( LEGAL / TERMS )</p>
+          <h1 class="hp-title hp-in" style="--d:2">Terms of<br /><em>use</em></h1>
+        </div>
+        <p class="hp-lead hp-in" style="--d:3">The rules for buying from <span data-biz="name">HAG™</span> — written to be short and clear. Last updated <b>December 2026</b>.</p>
+      </header>
+
+      <article class="hp-card hp-section hp-legal hp-in" style="--d:4">
+        <h2>1. About these terms</h2>
+        <p>By using this website or placing an order you agree to these terms, our <a href="privacy.html">Privacy policy</a>, <a href="shipping.html">Shipping</a> and <a href="returns.html">Returns &amp; exchange</a> policies. The shop is run by <span data-biz="name">HAG™</span><span data-biz="address-line"></span>.</p>
+
+        <h2>2. Products and prices</h2>
+        <ul class="hp-list">
+          <li>All prices are in Indian Rupees (₹) and <b>include GST</b>. Shipping charges, if any, are shown before you pay.</li>
+          <li>We try to show colours and details as accurately as possible; your screen may show colours slightly differently.</li>
+          <li>Measurements in the size guide are a guide; small differences (about ±0.5″) are normal for handmade garments.</li>
+          <li>If a price is shown wrongly by mistake, we'll contact you before shipping and you can cancel for a full refund.</li>
+        </ul>
+
+        <h2>3. Orders and payment</h2>
+        <ul class="hp-list">
+          <li>Your order is confirmed when you receive an order number. We may cancel an order (with a full refund) if a product is out of stock, the address can't be served, or we suspect fraud.</li>
+          <li>Online payments (UPI / cards) are processed securely by Razorpay. Cash on delivery is collected by the courier.</li>
+          <li>Coupon codes can't be exchanged for cash, may have conditions (minimum value, expiry, once per customer) and one code applies per order.</li>
+        </ul>
+
+        <h2>4. Shipping, cancellations and returns</h2>
+        <p>You can cancel an order from your account until it ships. Delivery times, returns, exchanges and refunds work as described on the <a href="shipping.html">Shipping</a> and <a href="returns.html">Returns &amp; exchange</a> pages.</p>
+
+        <h2>5. Your account</h2>
+        <p>Keep your password private — you're responsible for orders placed from your account. Give correct details (name, phone, address) so we can deliver.</p>
+
+        <h2>6. Reviews and content you send</h2>
+        <ul class="hp-list">
+          <li>Reviews must be honest and about the product. We may hide reviews that are abusive, off-topic, contain personal details or links, or are spam.</li>
+          <li>By posting a review or photo you allow HAG to show it on this website and our social pages (with your first name and last initial).</li>
+        </ul>
+
+        <h2>7. Our brand</h2>
+        <p>The HAG™ name, logo, designs, photos and text on this website belong to HAG and may not be copied or used without written permission.</p>
+
+        <h2>8. Liability</h2>
+        <p>We're responsible for delivering what you ordered as described. We're not responsible for delays caused by couriers, weather or events outside our control, and our total liability for any order is limited to the amount you paid for it. Nothing here limits your rights under the Consumer Protection Act, 2019.</p>
+
+        <h2>9. Law and disputes</h2>
+        <p>These terms follow the laws of India. Please contact us first — most problems are sorted quickly. Any dispute will be handled by the courts at the city of our registered address.</p>
+
+        <h2>10. Contact</h2>
+        <p>Questions about these terms? <a href="contact.html">Contact us</a> · <span data-biz="email">—</span> · <span data-biz="phone">—</span></p>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="footer hp-foot">
+    <div class="foot-cols mono small">
+      <div><b>SHOP</b><a href="index.html#collection">All Track Pants</a><a href="lookbook.html">Lookbook</a><a href="about.html">About HAG</a></div>
+      <div><b>HELP</b><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a><a href="size-guide.html">Size guide</a><a href="contact.html">Contact</a></div>
+      <div><b>FOLLOW</b><a href="#">Instagram</a><a href="#">X / Twitter</a><a href="#">Pinterest</a><a href="#">YouTube</a></div>
+      <div class="foot-note">HAG — DEFINE YOUR STYLE, OWN YOUR IDENTITY.</div>
+    </div>
+    <div class="foot-logo logo in"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+    <div class="foot-bottom mono tiny"><span>© <span id="year"></span> HAG™. ALL RIGHTS RESERVED.</span><span class="foot-legal"><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></span></div>
+  </footer>
+
+  <div class="toast mono" id="toast"></div>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="wish.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Stripe Track</title>
+  <meta name="description" content="HAG Stripe Track pants — wide-leg track pants with the HAG side stripe." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="product.css" />
+  <script src="boot.js"></script>
+</head>
+<body class="loaded pdp-page">
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="index.html" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="circle-btn menu-btn magnetic" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU OVERLAY ============ -->
+  <div class="menu" id="menu">
+    <div class="menu-blinds" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    <div class="menu-content">
+      <div class="menu-left">
+        <p class="menu-label mono">( MENU )</p>
+        <nav class="menu-links">
+          <a href="index.html" class="menu-link" style="--i:0" data-tag="NEW DROP — SS26"><small>01</small><span class="ml-text"><span>Home</span></span><i class="ml-arrow">→</i></a>
+          <a href="index.html#collection" class="menu-link" style="--i:1" data-tag="COTTON · LINEN · DENIM" data-fab="dot" data-fab-attr="data-tag"><small>02</small><span class="ml-text"><span>Track Pants</span></span><i class="ml-arrow">→</i></a>
+          <a href="about.html" class="menu-link" style="--i:2" data-tag="OWN YOUR IDENTITY"><small>03</small><span class="ml-text"><span>About</span></span><i class="ml-arrow">→</i></a>
+          <a href="lookbook.html" class="menu-link" style="--i:3" data-tag="SEE THE LOOKS"><small>04</small><span class="ml-text"><span>Lookbook</span></span><i class="ml-arrow">→</i></a>
+          <a href="contact.html" class="menu-link" style="--i:4" data-tag="GET IN TOUCH"><small>05</small><span class="ml-text"><span>Contact</span></span><i class="ml-arrow">→</i></a>
+        </nav>
+      </div>
+      <div class="menu-right">
+        <div class="menu-visual">
+          <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+          <span class="mv-tag mono" id="mvTag">NEW DROP — SS26</span>
+        </div>
+        <p class="menu-info mono">HAG™ STRIPE TRACK<br /><span data-fab="slash">COTTON / LINEN / DENIM</span></p>
+      </div>
+    </div>
+    <div class="menu-foot mono"><span>HAG™ — OWN YOUR IDENTITY</span><span><a href="#">Instagram</a> / <a href="#">X</a> / <a href="#">Pinterest</a></span></div>
+  </div>
+
+  <main class="pdp">
+    <div class="pdp-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <nav class="crumbs mono pin" style="--d:0">
+      <a href="index.html" class="back-link"><span class="bl-arrow">←</span> Back</a>
+      <span class="sep">/</span><a href="index.html#collection">Track Pants</a>
+      <span class="sep">/</span><span id="crumbName">Stripe Track</span>
+    </nav>
+
+    <section class="pdp-grid">
+      <!-- ---------- Gallery ---------- -->
+      <div class="pdp-gallery">
+        <div class="pdp-main" id="pdpMain">
+          <div class="pdp-tilt" id="pdpTilt">
+            <img id="pdpImg" src="assets/trackpant.webp" alt="" />
+          </div>
+          <span class="glass-pill pdp-fab" id="pdpFab">COTTON</span>
+          <span class="glass-pill pdp-no" id="pdpNo">01 / 12</span>
+          <span class="glass-pill pdp-hint">HOVER TO ZOOM</span>
+          <div class="pdp-lens" id="pdpLens" aria-hidden="true"></div>
+        </div>
+        <div class="pdp-thumbs pin" id="thumbs" style="--d:2">
+          <button class="thumb active" data-pos="50% 30%" data-zoom="1" aria-label="Full view"><img src="assets/trackpant.webp" alt="" style="object-position:50% 30%" /></button>
+          <button class="thumb" data-pos="62% 26%" data-zoom="2.2" aria-label="Logo detail"><img src="assets/trackpant.webp" alt="" style="object-position:62% 26%;transform:scale(2.2)" /></button>
+          <button class="thumb" data-pos="72% 55%" data-zoom="1.9" aria-label="Stripe detail"><img src="assets/trackpant.webp" alt="" style="object-position:72% 55%;transform:scale(1.9)" /></button>
+          <button class="thumb" data-pos="40% 10%" data-zoom="1.8" aria-label="Waist detail"><img src="assets/trackpant.webp" alt="" style="object-position:40% 10%;transform:scale(1.8)" /></button>
+        </div>
+      </div>
+
+      <!-- ---------- Buy box ---------- -->
+      <div class="pdp-info">
+        <p class="pdp-kicker mono pin" style="--d:1">HAG™ &nbsp;/&nbsp; <span id="pFabric">COTTON</span> &nbsp;/&nbsp; <span id="pTag"></span></p>
+        <h1 class="pdp-title" id="pTitle">STRIPE TRACK</h1>
+        <p class="pdp-colour pin" style="--d:3"><i class="dot" id="pDot"></i><span id="pColour">Grey Melange</span>
+          <a class="pdp-rating" id="pdpRating" href="#reviews" hidden></a></p>
+        <div class="pdp-price pin" style="--d:4"><b id="pPrice">₹1,999</b><s id="pMrp" hidden></s><em class="pdp-off" id="pOff" hidden></em><span class="mono">INCLUSIVE OF ALL TAXES</span></div>
+
+        <div class="pdp-block pin" style="--d:5">
+          <p class="pdp-label mono">COLOUR <span id="colourCount"></span></p>
+          <div class="swatches" id="swatches"></div>
+        </div>
+
+        <div class="pdp-block pin" style="--d:6">
+          <p class="pdp-label mono">FABRIC</p>
+          <div class="fabric-tabs" id="fabricTabs"></div>
+        </div>
+
+        <!-- Liquid glass dropdowns -->
+        <p class="my-size pin" id="mySize" style="--d:7" hidden></p>
+        <div class="pdp-selects pin" style="--d:7">
+          <div class="lg-select" id="sizeSelect" data-key="size" data-placeholder="Select size"></div>
+          <div class="lg-select" id="fitSelect" data-key="fit" data-placeholder="Select fit"></div>
+        </div>
+
+        <div class="pdp-row pin" style="--d:8">
+          <div class="qty" aria-label="Quantity">
+            <button id="qMinus" aria-label="Decrease">−</button>
+            <span id="qVal">1</span>
+            <button id="qPlus" aria-label="Increase">+</button>
+          </div>
+          <p class="stock mono" id="pdpStock"><i></i><span id="pStock">24</span> IN STOCK</p>
+        </div>
+
+        <div class="pdp-actions pin" style="--d:9">
+          <button class="buy-now" id="buyNow"><span>BUY NOW</span><span class="bn-arrow"></span></button>
+          <button class="add-bag" id="addBag">ADD TO BAG</button>
+          <button class="pdp-wish" id="pdpWish" data-wish="" type="button" aria-label="Save to wishlist"></button>
+        </div>
+        <form class="pdp-notify" id="pdpNotify" novalidate hidden>
+          <p><b>Sold out in this colour.</b> Leave your email and we'll tell you the moment it's back.</p>
+          <div class="pdp-notify-row">
+            <input type="email" name="email" placeholder="your@email.com" autocomplete="email" required />
+            <button type="submit">NOTIFY ME</button>
+          </div>
+          <small class="pdp-notify-msg" role="status"></small>
+        </form>
+
+        <ul class="pdp-perks mono pin" style="--d:10">
+          <li>ELASTIC DRAWSTRING WAIST</li>
+          <li>TWO SIDE POCKETS</li>
+          <li>SIGNATURE SIDE STRIPE</li>
+        </ul>
+
+        <div class="accordion pin" style="--d:11" id="accordion">
+          <details open><summary>Fabric &amp; feel</summary><p id="accFabric"></p></details>
+          <details><summary>Size &amp; fit</summary><p>Mid-rise with an elastic drawstring waist and a relaxed leg. If you are between sizes, choose the bigger size for a looser look.</p>
+            <p><a class="pdp-sglink" href="size-guide.html">Open the size guide &amp; size finder →</a></p></details>
+          <details><summary>Care</summary><p id="accCare"></p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Reviews (pdp-extra.js) ---------- -->
+    <section class="pdp-reviews" id="reviews" aria-labelledby="rvTitle"></section>
+
+    <!-- ---------- Related ---------- -->
+    <section class="pdp-related">
+      <h2 class="giant split" data-split>YOU MAY ALSO LIKE</h2>
+      <div class="grid" id="related"></div>
+    </section>
+  </main>
+
+  <footer class="footer pdp-footer">
+    <div class="foot-logo logo in"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+    <nav class="pdp-foot-help mono tiny"><a href="shipping.html">SHIPPING</a><a href="returns.html">RETURNS</a><a href="size-guide.html">SIZE GUIDE</a><a href="contact.html">CONTACT</a></nav>
+    <div class="foot-bottom mono tiny"><span>© <span id="year"></span> HAG™. ALL RIGHTS RESERVED.</span><span class="foot-legal"><a href="about.html">ABOUT</a><a href="lookbook.html">LOOKBOOK</a><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></span></div>
+  </footer>
+
+  <div class="toast mono" id="toast"></div>
+
+  <!-- refraction filter for the glass (Chrome / Edge) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="2" result="soft" />
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="40" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="product.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="wish.js"></script>
+  <script src="pdp-extra.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Size guide</title>
+  <meta name="description" content="HAG size guide: size chart, how to measure and a size finder for HAG track pants." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="help.css" />
+  <script src="boot.js"></script>
+</head>
+<body class="loaded hp-page" data-page="size">
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="index.html" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="circle-btn menu-btn magnetic" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU OVERLAY ============ -->
+  <div class="menu" id="menu">
+    <div class="menu-blinds" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    <div class="menu-content">
+      <div class="menu-left">
+        <p class="menu-label mono">( MENU )</p>
+        <nav class="menu-links">
+          <a href="index.html" class="menu-link" style="--i:0" data-tag="NEW DROP — SS26"><small>01</small><span class="ml-text"><span>Home</span></span><i class="ml-arrow">→</i></a>
+          <a href="index.html#collection" class="menu-link" style="--i:1" data-tag="COTTON · LINEN · DENIM" data-fab="dot" data-fab-attr="data-tag"><small>02</small><span class="ml-text"><span>Track Pants</span></span><i class="ml-arrow">→</i></a>
+          <a href="size-guide.html" class="menu-link" style="--i:2" data-tag="FIND YOUR SIZE"><small>03</small><span class="ml-text"><span>Size guide</span></span><i class="ml-arrow">→</i></a>
+          <a href="lookbook.html" class="menu-link" style="--i:3" data-tag="SEE THE LOOKS"><small>04</small><span class="ml-text"><span>Lookbook</span></span><i class="ml-arrow">→</i></a>
+          <a href="contact.html" class="menu-link" style="--i:4" data-tag="WE'RE HERE TO HELP"><small>05</small><span class="ml-text"><span>Contact</span></span><i class="ml-arrow">→</i></a>
+        </nav>
+      </div>
+      <div class="menu-right">
+        <div class="menu-visual">
+          <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+          <span class="mv-tag mono" id="mvTag">NEW DROP — SS26</span>
+        </div>
+        <p class="menu-info mono">HAG™ STRIPE TRACK<br /><span data-fab="slash">COTTON / LINEN / DENIM</span></p>
+      </div>
+    </div>
+    <div class="menu-foot mono"><span>HAG™ — OWN YOUR IDENTITY</span><span><a href="#">Instagram</a> / <a href="#">X</a> / <a href="#">Pinterest</a></span></div>
+  </div>
+
+  <main class="hp">
+    <div class="hp-bg" aria-hidden="true"><i></i><i></i></div>
+    <div class="hp-wrap">
+      <nav class="hp-tabs hp-in" aria-label="Help"><a href="shipping.html">Shipping</a><a href="returns.html">Returns &amp; exchange</a><a href="size-guide.html" class="on" aria-current="page">Size guide</a><a href="contact.html">Contact</a></nav>
+
+      <header class="hp-head">
+        <div>
+          <p class="hp-kicker mono hp-in" style="--d:1">( HELP / SIZE GUIDE )</p>
+          <h1 class="hp-title hp-in" style="--d:2">Find your<br /><em>perfect fit</em></h1>
+        </div>
+        <div class="hp-in" style="--d:3">
+          <p class="hp-lead" style="margin-bottom:14px">Tell us two numbers and we'll tell you your size. All HAG track pants have an elastic drawstring waist.</p>
+          <div class="sg-units" id="units" role="group" aria-label="Units"><button type="button" class="on" data-unit="in">INCHES</button><button type="button" data-unit="cm">CM</button></div>
+        </div>
+      </header>
+
+      <section class="sg-top">
+        <form class="hp-card sg-form hp-in" id="finder" style="--d:4" novalidate>
+          <h2>Size finder</h2>
+          <div class="sg-row">
+            <label class="sg-field"><span>Waist</span><span class="sg-input"><input name="waist" inputmode="decimal" placeholder="31" autocomplete="off" /><em data-u>IN</em></span></label>
+            <label class="sg-field"><span>Hip <i>(optional)</i></span><span class="sg-input"><input name="hip" inputmode="decimal" placeholder="40" autocomplete="off" /><em data-u>IN</em></span></label>
+          </div>
+          <label class="sg-field"><span>Your height <i>(optional — for length)</i></span><span class="sg-input"><input name="height" inputmode="decimal" placeholder="175" autocomplete="off" /><em>CM</em></span></label>
+          <div class="sg-field">
+            <span>How do you like it?</span>
+            <div class="sg-prefs">
+              <label><input type="radio" name="pref" value="snug" /><span><b>Snug</b><small>Closer to the body</small></span></label>
+              <label><input type="radio" name="pref" value="regular" checked /><span><b>True to size</b><small>How we designed it</small></span></label>
+              <label><input type="radio" name="pref" value="relaxed" /><span><b>Extra roomy</b><small>Oversized look</small></span></label>
+            </div>
+          </div>
+          <p class="hp-kicker mono" style="margin:0">Measure your body, not a pair of pants — see "How to measure" below.</p>
+        </form>
+
+        <div class="hp-card dark sg-result hp-in" id="result" style="--d:5" aria-live="polite">
+          <div class="sg-empty"><b>?</b><span>Enter your waist to see your size.</span></div>
+        </div>
+      </section>
+
+      <section class="hp-card hp-section hp-in" style="--d:6">
+        <div class="hp-cta" style="margin-bottom:14px"><h2>Size chart</h2><span class="hp-kicker mono" style="margin:0">BODY MEASUREMENTS · <span data-ulabel>INCHES</span></span></div>
+        <div class="sg-table-wrap">
+          <table class="sg-table" id="chart">
+            <thead><tr><th>SIZE</th><th><i>A</i>WAIST</th><th><i>B</i>HIP</th><th><i>C</i>LENGTH</th><th><i>D</i>INSEAM</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="sg-note" id="model"></p>
+      </section>
+
+      <section class="hp-card hp-section hp-in" style="--d:7">
+        <h2>How to measure</h2>
+        <div class="sg-measure">
+          <svg class="sg-svg" viewBox="0 0 260 330" role="img" aria-label="Where to measure waist, hip, length and inseam">
+            <path class="pant" d="M70 20 H190 L206 110 L222 310 H150 L132 130 H128 L110 310 H38 L54 110 Z" />
+            <path class="stripe" d="M196 40 L212 300" />
+            <path d="M70 34 H190" stroke="#0d0d0d" stroke-width="1.5" />
+            <g data-m="waist"><line class="ml" x1="66" y1="22" x2="194" y2="22" /><circle class="mc" cx="130" cy="22" r="11" /><text class="mt" x="130" y="27" text-anchor="middle">A</text></g>
+            <g data-m="hip"><line class="ml" x1="56" y1="92" x2="204" y2="92" /><circle class="mc" cx="90" cy="92" r="11" /><text class="mt" x="90" y="97" text-anchor="middle">B</text></g>
+            <g data-m="length"><line class="ml" x1="236" y1="20" x2="236" y2="310" /><circle class="mc" cx="236" cy="165" r="11" /><text class="mt" x="236" y="170" text-anchor="middle">C</text></g>
+            <g data-m="inseam"><line class="ml" x1="130" y1="132" x2="146" y2="310" /><circle class="mc" cx="138" cy="225" r="11" /><text class="mt" x="138" y="230" text-anchor="middle">D</text></g>
+          </svg>
+          <ol class="sg-how" id="how">
+            <li data-m="waist"><i>A</i><div><b>Waist</b><span>Measure around your natural waist — just above the belly button — keeping the tape comfortably loose.</span></div></li>
+            <li data-m="hip"><i>B</i><div><b>Hip</b><span>Stand with feet together and measure around the fullest part of your hips and seat.</span></div></li>
+            <li data-m="length"><i>C</i><div><b>Length</b><span>The pant's full length from the top of the waistband to the hem, along the side stripe.</span></div></li>
+            <li data-m="inseam"><i>D</i><div><b>Inseam</b><span>From the crotch seam down to the hem. Compare it with a pair of pants you already love.</span></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="hp-section hp-in" style="--d:8">
+        <div class="hp-grid4" id="fits"></div>
+      </section>
+
+      <section class="hp-grid2 hp-section">
+        <div class="hp-card hp-in" style="--d:9">
+          <h2>Fit tips</h2>
+          <ul class="hp-list">
+            <li>Between two sizes? Take the bigger one for the relaxed, wide-leg look — the drawstring takes care of the waist.</li>
+            <li>The elastic waist stretches about 1 inch, so a snug waist still feels comfortable.</li>
+            <li>Cotton fleece can shrink up to 3% after a hot wash — wash cold to keep the length.</li>
+            <li>Wide-leg pants are meant to break slightly over your shoes.</li>
+          </ul>
+        </div>
+        <div class="hp-card lime hp-in" style="--d:10">
+          <h2>Still not sure?</h2>
+          <p>Send us your height, weight and the size you usually wear — we'll reply with a size recommendation. And if it doesn't fit, your first exchange is free.</p>
+          <div class="sg-actions" style="margin-top:18px">
+            <a class="hp-btn ink" href="contact.html?topic=size">ASK A SIZE EXPERT →</a>
+            <a class="hp-btn ghost" href="returns.html">EXCHANGE POLICY</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer hp-foot">
+    <div class="foot-cols mono small">
+      <div><b>SHOP</b><a href="index.html#collection">All Track Pants</a><a href="lookbook.html">Lookbook</a><a href="about.html">About HAG</a></div>
+      <div><b>HELP</b><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a><a href="size-guide.html" class="on">Size guide</a><a href="contact.html">Contact</a></div>
+      <div><b>FOLLOW</b><a href="#">Instagram</a><a href="#">X / Twitter</a><a href="#">Pinterest</a><a href="#">YouTube</a></div>
+      <div class="foot-note">HAG — DEFINE YOUR STYLE, OWN YOUR IDENTITY.</div>
+    </div>
+    <div class="foot-logo logo in"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+    <div class="foot-bottom mono tiny"><span>© <span id="year"></span> HAG™. ALL RIGHTS RESERVED.</span><span class="foot-legal"><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></span></div>
+  </footer>
+
+  <div class="toast mono" id="toast"></div>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="wish.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAG™ — Contact</title>
+  <meta name="description" content="Contact HAG — questions about orders, sizes and collabs." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="help.css" />
+  <script src="boot.js"></script>
+</head>
+<body class="loaded hp-page" data-page="contact">
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="index.html" class="badge magnetic" aria-label="HAG home"><span class="logo"><span class="hag-h" role="img" aria-label="HAG"></span></span></a>
+    <div class="nav-bar dashed">
+      <a href="index.html" class="logo nav-logo" aria-label="HAG home"><span class="nl hag-svg"></span><sup>™</sup></a>
+    </div>
+    <button class="circle-btn acc-btn magnetic" id="accBtn" aria-label="Log in or sign up">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="acc-initial"></span>
+    </button>
+    <button class="circle-btn cart-btn magnetic" id="cartBtn" aria-label="Cart">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="circle-btn menu-btn magnetic" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU OVERLAY ============ -->
+  <div class="menu" id="menu">
+    <div class="menu-blinds" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span></div>
+    <div class="menu-content">
+      <div class="menu-left">
+        <p class="menu-label mono">( MENU )</p>
+        <nav class="menu-links">
+          <a href="index.html" class="menu-link" style="--i:0" data-tag="NEW DROP — SS26"><small>01</small><span class="ml-text"><span>Home</span></span><i class="ml-arrow">→</i></a>
+          <a href="index.html#collection" class="menu-link" style="--i:1" data-tag="COTTON · LINEN · DENIM" data-fab="dot" data-fab-attr="data-tag"><small>02</small><span class="ml-text"><span>Track Pants</span></span><i class="ml-arrow">→</i></a>
+          <a href="size-guide.html" class="menu-link" style="--i:2" data-tag="FIND YOUR SIZE"><small>03</small><span class="ml-text"><span>Size guide</span></span><i class="ml-arrow">→</i></a>
+          <a href="lookbook.html" class="menu-link" style="--i:3" data-tag="SEE THE LOOKS"><small>04</small><span class="ml-text"><span>Lookbook</span></span><i class="ml-arrow">→</i></a>
+          <a href="contact.html" class="menu-link" style="--i:4" data-tag="WE'RE HERE TO HELP"><small>05</small><span class="ml-text"><span>Contact</span></span><i class="ml-arrow">→</i></a>
+        </nav>
+      </div>
+      <div class="menu-right">
+        <div class="menu-visual">
+          <img src="assets/trackpant.webp" alt="HAG stripe track pant" />
+          <span class="mv-tag mono" id="mvTag">NEW DROP — SS26</span>
+        </div>
+        <p class="menu-info mono">HAG™ STRIPE TRACK<br /><span data-fab="slash">COTTON / LINEN / DENIM</span></p>
+      </div>
+    </div>
+    <div class="menu-foot mono"><span>HAG™ — OWN YOUR IDENTITY</span><span><a href="#">Instagram</a> / <a href="#">X</a> / <a href="#">Pinterest</a></span></div>
+  </div>
+
+  <main class="hp">
+    <div class="hp-bg" aria-hidden="true"><i></i><i></i></div>
+    <div class="hp-wrap">
+      <nav class="hp-tabs hp-in" aria-label="Help"><a href="shipping.html">Shipping</a><a href="returns.html">Returns &amp; exchange</a><a href="size-guide.html">Size guide</a><a href="contact.html" class="on" aria-current="page">Contact</a></nav>
+
+      <header class="hp-head">
+        <div>
+          <p class="hp-kicker mono hp-in" style="--d:1">( HELP / CONTACT )</p>
+          <h1 class="hp-title hp-in" style="--d:2">Talk to<br /><em>HAG</em></h1>
+        </div>
+        <p class="hp-lead hp-in" style="--d:3">Questions about an order, a size or a collab? Send us a message — we reply within one working day.</p>
+      </header>
+
+      <section class="ct-grid">
+        <div class="hp-card hp-in" id="ctBox" style="--d:4">
+          <form class="ct-form" id="ctForm" novalidate>
+            <h2>Send a message</h2>
+            <div class="sg-field"><span>What's it about?</span><div class="ct-topics" id="topics"></div></div>
+            <div class="sg-row">
+              <label class="sg-field"><span>Your name</span><span class="sg-input"><input name="name" autocomplete="name" maxlength="80" /></span></label>
+              <label class="sg-field"><span>Email</span><span class="sg-input"><input name="email" type="email" autocomplete="email" maxlength="254" /></span></label>
+            </div>
+            <div class="sg-row">
+              <label class="sg-field"><span>Mobile <i>(optional)</i></span><span class="sg-input"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" /></span></label>
+              <label class="sg-field" id="orderField"><span>Order number <i>(if any)</i></span><span class="sg-input"><input name="orderNo" placeholder="HAG-XXXXXXX" maxlength="20" autocomplete="off" /></span></label>
+            </div>
+            <label class="sg-field"><span>Message</span><span class="sg-input area"><textarea name="message" rows="5" maxlength="2000" placeholder="Tell us how we can help…"></textarea></span></label>
+            <span class="ct-count" id="ctCount">0 / 2000</span>
+            <input class="ct-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <p class="ct-err" id="ctErr" role="alert"></p>
+            <button class="hp-btn lime" type="submit" style="justify-self:start">SEND MESSAGE →</button>
+          </form>
+        </div>
+
+        <aside class="ct-side">
+          <div id="ways" class="ct-side"></div>
+          <div class="hp-card dark hp-in" style="--d:6">
+            <p class="ct-open mono" id="openNow"><i></i><span>OPEN NOW</span></p>
+            <div class="ct-hours"><span>Monday – Friday</span><b>10 am – 7 pm</b></div>
+            <div class="ct-hours"><span>Saturday</span><b>10 am – 5 pm</b></div>
+            <div class="ct-hours"><span>Sunday</span><b>Closed</b></div>
+          </div>
+          <div class="hp-card hp-in" style="--d:7">
+            <h3>Quick answers</h3>
+            <ul class="hp-list" style="margin-top:10px">
+              <li><a href="shipping.html"><u>Shipping times &amp; charges</u></a></li>
+              <li><a href="returns.html"><u>Returns &amp; exchange</u></a></li>
+              <li><a href="size-guide.html"><u>Find your size</u></a></li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer hp-foot">
+    <div class="foot-cols mono small">
+      <div><b>SHOP</b><a href="index.html#collection">All Track Pants</a><a href="lookbook.html">Lookbook</a><a href="about.html">About HAG</a></div>
+      <div><b>HELP</b><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a><a href="size-guide.html">Size guide</a><a href="contact.html" class="on">Contact</a></div>
+      <div><b>FOLLOW</b><a href="#">Instagram</a><a href="#">X / Twitter</a><a href="#">Pinterest</a><a href="#">YouTube</a></div>
+      <div class="foot-note">HAG — DEFINE YOUR STYLE, OWN YOUR IDENTITY.</div>
+    </div>
+    <div class="foot-logo logo in"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+    <div class="foot-bottom mono tiny"><span>© <span id="year"></span> HAG™. ALL RIGHTS RESERVED.</span><span class="foot-legal"><a href="privacy.html">PRIVACY</a><a href="terms.html">TERMS</a></span></div>
+  </footer>
+
+  <div class="toast mono" id="toast"></div>
+
+  <script src="api.js"></script>
+  <script src="products.js"></script>
+  <script src="cart.js"></script>
+  <script src="account.js"></script>
+  <script src="wish.js"></script>
+  <script src="help.js"></script>
+</body>
+</html>

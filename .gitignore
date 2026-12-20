@@ -1,0 +1,16 @@
+# secrets — never commit
+.env
+*.env.local
+
+# dependencies
+node_modules/
+
+# local database, uploads and logs (live data stays on the server)
+BACKEND/data/
+*.log
+
+# editor / OS / tool files
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db

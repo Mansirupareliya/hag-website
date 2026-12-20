@@ -1,0 +1,151 @@
+/* =========================================================
+   HAG™ — Bag drawer (liquid glass), slides in from the right
+   ========================================================= */
+.bag { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.bag.open { pointer-events: auto; }
+html.bag-lock, html.bag-lock body { overflow: hidden; }
+
+.bag-shade {
+  position: absolute; inset: 0;
+  background: rgba(13, 13, 13, .35);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .5s var(--ease-out);
+}
+.bag.open .bag-shade { opacity: 1; }
+
+.bag-panel {
+  position: absolute; top: 12px; right: 12px; bottom: 12px;
+  width: min(440px, calc(100vw - 24px));
+  display: flex; flex-direction: column;
+  border-radius: 28px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .72), rgba(247, 247, 243, .55));
+  backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .05),
+              0 30px 80px rgba(0, 0, 0, .22), 0 6px 18px rgba(0, 0, 0, .08);
+  transform: translateX(calc(100% + 30px)) scale(.96);
+  transform-origin: right center;
+  transition: transform .7s cubic-bezier(.34, 1.36, .64, 1);
+}
+.bag.open .bag-panel { transform: none; }
+/* soft lime glow at the top of the glass */
+.bag-panel::before {
+  content: ""; position: absolute; width: 320px; height: 320px; right: -120px; top: -160px;
+  background: radial-gradient(circle, rgba(215, 255, 58, .45), transparent 65%);
+  pointer-events: none;
+}
+
+.bag-head { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 26px 26px 14px; }
+.bag-kicker { font: 600 10px/1 Inter, sans-serif; letter-spacing: .18em; color: var(--muted); margin: 0 0 8px; }
+.bag-title { font: 400 44px/.9 Anton, sans-serif; margin: 0; letter-spacing: .01em; }
+.bag-title sup {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; margin-left: 6px;
+  font: 700 13px/1 Inter, sans-serif; vertical-align: top; border-radius: 99px;
+  background: var(--lime); color: var(--ink);
+}
+.bag-x {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .9); color: var(--ink);
+  background: rgba(255, 255, 255, .55);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(0, 0, 0, .08);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), background .3s;
+}
+.bag-x svg { width: 18px; height: 18px; }
+.bag-x:hover { transform: rotate(90deg) scale(1.06); background: var(--ink); color: var(--lime); }
+
+/* free shipping meter */
+.bag-ship { position: relative; margin: 0 26px 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .85); }
+.bag-ship p { margin: 0 0 9px; font: 500 12.5px/1.3 "Space Grotesk", sans-serif; }
+.bag-bar { height: 6px; border-radius: 99px; background: rgba(13, 13, 13, .08); overflow: hidden; }
+.bag-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #b9e61c, var(--lime)); box-shadow: 0 0 10px rgba(215, 255, 58, .9); transition: width .8s var(--ease-out); }
+.bag.empty .bag-ship, .bag.empty .bag-foot { display: none; }
+
+/* items */
+.bag-list { position: relative; flex: 1; overflow-y: auto; padding: 6px 26px 16px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.bag-list::-webkit-scrollbar { width: 4px; }
+.bag-list::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .15); border-radius: 4px; }
+
+.bag-item {
+  display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 10px;
+  border-radius: 20px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, .05);
+  transition: transform .4s var(--ease-out), opacity .35s, max-height .38s var(--ease), padding .38s, margin .38s;
+  max-height: 200px;
+}
+.bag-item.in { animation: bagIn .7s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: calc(.18s + var(--i) * .07s); }
+@keyframes bagIn { from { opacity: 0; transform: translateX(40px) scale(.96); } }
+.bag-item.out { opacity: 0; transform: translateX(60px) scale(.9); max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -12px; }
+
+.bag-img { display: block; border-radius: 14px; overflow: hidden; background: var(--beige); aspect-ratio: 3/4; }
+.bag-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.bag-item:hover .bag-img img { transform: scale(1.06); }
+
+.bag-info { display: flex; flex-direction: column; min-width: 0; }
+.bag-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.bag-top h3 { margin: 2px 0 0; font: 400 19px/1 Anton, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.bag-remove { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: background .25s, color .25s; }
+.bag-remove svg { width: 16px; height: 16px; }
+.bag-remove:hover { background: var(--ink); color: var(--lime); }
+.bag-colour { margin: 5px 0 7px; display: flex; align-items: center; gap: 7px; font: 500 12.5px/1 "Space Grotesk", sans-serif; color: #3a3a36; }
+.bag-colour .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); }
+.bag-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.bag-tags span { font: 600 9.5px/1 Inter, sans-serif; letter-spacing: .1em; padding: 5px 8px; border-radius: 99px; background: rgba(13, 13, 13, .06); }
+.bag-bottom { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+.bag-qty { display: flex; align-items: center; border-radius: 99px; background: rgba(255, 255, 255, .8); border: 1px solid rgba(0, 0, 0, .08); }
+.bag-qty button { width: 30px; height: 30px; border: 0; background: none; font: 500 16px/1 Inter, sans-serif; cursor: pointer; border-radius: 50%; transition: background .2s; }
+.bag-qty button:hover { background: var(--lime); }
+.bag-qty span { min-width: 22px; text-align: center; font: 700 13px/1 Inter, sans-serif; }
+.bag-price { font: 400 20px/1 Anton, sans-serif; letter-spacing: .02em; }
+
+/* empty */
+.bag-empty { margin: auto; text-align: center; padding: 40px 0; animation: bagIn .7s var(--ease-out) both .15s; }
+.bag-empty-logo { font-size: 64px; opacity: .14; margin-bottom: 10px; }
+.bag-empty p { font: 500 15px/1.4 "Space Grotesk", sans-serif; margin: 0 0 18px; }
+.bag-shop { display: inline-block; padding: 14px 22px; border-radius: 99px; background: var(--ink); color: var(--lime); font: 700 11px/1 Inter, sans-serif; letter-spacing: .14em; text-decoration: none; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.bag-shop:hover { transform: translateY(-2px) scale(1.04); }
+
+/* footer */
+.bag-foot { position: relative; padding: 16px 26px 22px; border-top: 1px dashed rgba(0, 0, 0, .18); background: rgba(255, 255, 255, .35); }
+.bag-row { display: flex; justify-content: space-between; align-items: baseline; font: 500 13px/1 "Space Grotesk", sans-serif; margin-bottom: 9px; }
+.bag-row.dim { color: var(--muted); }
+.bag-row.total { margin: 14px 0 16px; font-size: 14px; }
+.bag-row.total b { font: 400 30px/1 Anton, sans-serif; letter-spacing: .02em; }
+.bag-checkout {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; overflow: hidden;
+  padding: 19px; border-radius: 99px; text-decoration: none;
+  background: var(--ink); color: var(--lime); font: 700 13px/1 Inter, sans-serif; letter-spacing: .18em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 10px 24px rgba(0, 0, 0, .22);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.bag-checkout::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(215, 255, 58, .3) 50%, transparent 70%); transform: translateX(-100%); transition: transform .8s var(--ease-out); }
+.bag-checkout:hover { transform: translateY(-2px); }
+.bag-checkout:hover::before { transform: translateX(100%); }
+.bag-checkout:hover .bn-arrow { width: 34px; }
+.bag-checkout span { position: relative; }
+.bag-continue { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 0; background: none; cursor: pointer; font: 600 11px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); transition: color .2s; }
+.bag-continue:hover { color: var(--ink); }
+
+/* arrow (also on the product page) */
+.bn-arrow { width: 22px; height: 2px; background: currentColor; position: relative; transition: width .4s var(--ease-out); }
+.bn-arrow::after { content: ""; position: absolute; right: 0; top: -4px; width: 9px; height: 9px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+
+/* bag count bump */
+.bump { animation: bagBump .6s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes bagBump { 40% { transform: scale(1.5); } }
+
+@media (max-width: 560px) {
+  .bag-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 88vh; transform: translateY(calc(100% + 20px)); }
+  .bag-head, .bag-list, .bag-foot { padding-left: 18px; padding-right: 18px; }
+  .bag-ship { margin-left: 18px; margin-right: 18px; }
+  .bag-title { font-size: 36px; }
+}
+
+/* ---------- wishlist drawer (same glass panel as the bag) ---------- */
+.wish-note { margin: 0 0 6px; padding: 0 26px; font: 500 12.5px/1.5 "Space Grotesk", sans-serif; color: var(--muted, #77776f); }
+.wish-note .acc-link { font: inherit; font-weight: 700; color: var(--ink); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+.wish-go { font: 700 11px/1 Inter, sans-serif; letter-spacing: .08em; color: var(--ink); text-decoration: none; padding: 9px 12px; border-radius: 8px; background: var(--lime, #D7FF3A); }
+.wish .bag-price s { font-size: 12px; font-weight: 500; color: var(--muted, #77776f); margin-left: 4px; }
+.wish-stock { background: #0d0d0d !important; color: #D7FF3A !important; }
+.wish-stock.out { background: #fff !important; color: #c0392b !important; }
+.wish-empty-heart svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .18; margin-bottom: 8px; }
+.wish-empty-heart + p small { color: var(--muted, #77776f); }

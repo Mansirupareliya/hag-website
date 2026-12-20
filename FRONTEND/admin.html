@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HAG™ — Admin</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <section class="ad-login" id="login" hidden>
+    <form class="ad-login-card" id="loginForm" novalidate>
+      <div class="ad-logo"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></div>
+      <p class="ad-kicker">ADMIN DASHBOARD</p>
+      <label class="ad-field"><span>Email</span><input name="email" type="email" autocomplete="username" required /></label>
+      <label class="ad-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required /></label>
+      <p class="ad-error" id="loginError" role="alert"></p>
+      <button class="ad-btn lime" type="submit">LOG IN →</button>
+      <a class="ad-link" href="index.html">← Back to the shop</a>
+    </form>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div class="ad-app" id="app" hidden>
+    <aside class="ad-side">
+      <a class="ad-logo sm" href="index.html" title="Open the shop"><span class="hag-svg" role="img" aria-label="HAG"></span><sup>™</sup></a>
+      <!-- phones / tablets: the menu folds into this button -->
+      <button class="ad-burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sideBody">
+        <em id="where">Overview</em><span><i></i><i></i></span>
+      </button>
+      <div class="ad-sidebody" id="sideBody">
+      <nav class="ad-nav" id="nav">
+        <small class="ad-nav-k">SHOP</small>
+        <button data-view="overview" class="on"><i>◎</i>Overview</button>
+        <button data-view="orders"><i>▤</i>Orders <b id="navToShip"></b></button>
+        <button data-view="products"><i>▦</i>Products <b class="warn" id="navLow"></b></button>
+        <button data-view="catalog"><i>◇</i>Fabrics, sizes &amp; fits</button>
+        <button data-view="customers"><i>☺</i>Customers</button>
+        <button data-view="messages"><i>✆</i>Messages <b id="navMsgs"></b></button>
+        <small class="ad-nav-k">MARKETING</small>
+        <button data-view="coupons"><i>%</i>Coupons</button>
+        <button data-view="subscribers"><i>✉</i>Newsletter</button>
+        <button data-view="reviews"><i>★</i>Reviews <b id="navReviews"></b></button>
+        <button data-view="lookbook"><i>▣</i>Lookbook</button>
+        <small class="ad-nav-k">STORE</small>
+        <button data-view="settings"><i>⚙</i>Settings</button>
+        <button data-view="activity"><i>☰</i>Activity log</button>
+      </nav>
+      <div class="ad-me">
+        <span id="meName">—</span>
+        <a class="ad-link" href="index.html" target="_blank" rel="noopener">View shop ↗</a>
+        <button class="ad-link" id="logout">Log out</button>
+      </div>
+      </div>
+    </aside>
+
+    <main class="ad-main">
+      <!-- overview -->
+      <section class="ad-view" data-view="overview">
+        <header class="ad-head">
+          <div><h1>OVERVIEW</h1><p class="ad-hint" id="hello"></p></div>
+          <div class="ad-tools">
+            <div class="ad-seg" id="range">
+              <button data-days="7" class="on">7 days</button><button data-days="30">30 days</button><button data-days="90">90 days</button>
+            </div>
+            <button class="ad-btn ghost" data-refresh>↻</button>
+          </div>
+        </header>
+        <div class="ad-stats" id="stats"></div>
+        <div class="ad-cols wide">
+          <div class="ad-card"><h2>SALES <small class="ad-hint" id="chartHint"></small></h2><div class="ad-chart" id="chart"></div></div>
+          <div class="ad-card"><h2>TO DO</h2><div id="todo"></div></div>
+        </div>
+        <div class="ad-cols three">
+          <div class="ad-card"><h2>TOP PRODUCTS</h2><div id="topProducts"></div></div>
+          <div class="ad-card"><h2>BY FABRIC</h2><div id="byFabric"></div></div>
+          <div class="ad-card"><h2>SIZES SOLD</h2><div id="bySize"></div></div>
+        </div>
+        <div class="ad-cols three">
+          <div class="ad-card"><h2>PAYMENT</h2><div id="byPay"></div></div>
+          <div class="ad-card"><h2>TOP STATES</h2><div id="byState"></div></div>
+          <div class="ad-card"><h2>LOW STOCK</h2><div id="lowStock"></div></div>
+        </div>
+        <div class="ad-cols three">
+          <div class="ad-card"><h2>TOP COLOURS</h2><div id="byColour"></div></div>
+          <div class="ad-card"><h2>COUPONS USED</h2><div id="byCoupon"></div></div>
+          <div class="ad-card"><h2>REVIEWS &amp; ALERTS</h2><div id="revStats"></div></div>
+        </div>
+        <div class="ad-card flush"><h2 class="pad">LATEST ORDERS</h2><div id="recent"></div></div>
+      </section>
+
+      <!-- orders -->
+      <section class="ad-view" data-view="orders" hidden>
+        <header class="ad-head"><h1>ORDERS</h1>
+          <a class="ad-btn ghost" id="exportOrders" href="/api/admin/export/orders">⇩ Export CSV</a>
+        </header>
+        <div class="ad-filters">
+          <input class="ad-input grow" id="orderSearch" placeholder="Search order no, name, email, phone, city, pincode" />
+          <select class="ad-input" id="orderStatus">
+            <option value="all">All statuses</option>
+            <option value="to_ship">To ship</option>
+            <option value="placed">Placed</option><option value="confirmed">Confirmed</option><option value="packed">Packed</option>
+            <option value="shipped">Shipped</option><option value="out_for_delivery">Out for delivery</option>
+            <option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+          </select>
+          <select class="ad-input" id="orderPay">
+            <option value="">All payments</option><option value="cod">Cash on delivery</option><option value="upi">UPI</option><option value="card">Card</option>
+          </select>
+          <label class="ad-date"><span>From</span><input class="ad-input" type="date" id="orderFrom" /></label>
+          <label class="ad-date"><span>To</span><input class="ad-input" type="date" id="orderTo" /></label>
+        </div>
+        <div class="ad-bulk" id="bulkBar" hidden>
+          <b id="bulkCount">0 selected</b>
+          <select class="ad-input" id="bulkStatus">
+            <option value="">Move selected to…</option>
+            <option value="confirmed">Confirmed</option><option value="packed">Packed</option><option value="shipped">Shipped</option>
+            <option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+          </select>
+          <button class="ad-btn lime sm" id="bulkApply">APPLY</button>
+          <button class="ad-link" id="bulkClear">Clear</button>
+        </div>
+        <div class="ad-card flush"><div id="orders"></div></div>
+        <p class="ad-hint ad-foot" id="ordersFoot"></p>
+      </section>
+
+      <!-- products -->
+      <section class="ad-view" data-view="products" hidden>
+        <header class="ad-head">
+          <div><h1>PRODUCTS</h1><p class="ad-hint">Quick-change price or stock and press Save, or press Edit for everything (photos, name, description…).</p></div>
+          <div class="ad-tools">
+            <a class="ad-btn ghost" href="/api/admin/export/products">⇩ CSV</a>
+            <button class="ad-btn lime" id="addProduct">+ ADD PRODUCT</button>
+          </div>
+        </header>
+        <div class="ad-filters">
+          <input class="ad-input grow" id="productSearch" placeholder="Search products" />
+          <div class="ad-seg" id="productCat"><button data-cat="" class="on">All</button></div>
+          <div class="ad-seg" id="productShow">
+            <button data-show="" class="on">Any stock</button><button data-show="low">Low</button><button data-show="out">Sold out</button><button data-show="hidden">Hidden</button>
+          </div>
+        </div>
+        <div class="ad-card flush"><div id="products"></div></div>
+      </section>
+
+      <!-- catalog: fabrics, sizes, fits -->
+      <section class="ad-view" data-view="catalog" hidden>
+        <header class="ad-head">
+          <div><h1>FABRICS, SIZES &amp; FITS</h1><p class="ad-hint">Everything the shop says about fabrics, sizes and fits comes from here — the home page, filters, product pages and the bag.</p></div>
+        </header>
+        <div class="ad-card">
+          <h2>FABRICS <small class="ad-hint">the order here is the order in the shop · the first three get the big cards on the home page</small></h2>
+          <div id="catFabrics"></div>
+          <button class="ad-btn ghost sm" type="button" data-add="fabrics">+ Add fabric</button>
+        </div>
+        <div class="ad-cols even">
+          <div class="ad-card">
+            <h2>SIZES <small class="ad-hint">shown in the size menu on every product</small></h2>
+            <div id="catSizes"></div>
+            <button class="ad-btn ghost sm" type="button" data-add="sizes">+ Add size</button>
+          </div>
+          <div class="ad-card">
+            <h2>FITS <small class="ad-hint">each product has one; shoppers can pick any</small></h2>
+            <div id="catFits"></div>
+            <button class="ad-btn ghost sm" type="button" data-add="fits">+ Add fit</button>
+          </div>
+        </div>
+        <div class="ad-card" id="sizeChartCard">
+          <h2>SIZE CHART <small class="ad-hint">body measurements in inches · shown on the Size guide page and used by the size finder</small></h2>
+          <div id="sizeChart"></div>
+          <label class="ad-field"><span>Model line (under the chart)</span><input class="ad-input" id="scModel" maxlength="160" placeholder="Model is 5'11&quot; (180 cm), waist 31&quot; — wearing size M." /></label>
+          <div class="ad-sc-foot"><span class="ad-hint" id="scState"></span><button class="ad-btn" type="button" id="scSave">SAVE SIZE CHART</button></div>
+        </div>
+        <div class="ad-savebar" id="catBar">
+          <span id="catState">All saved</span>
+          <button class="ad-btn ghost" type="button" id="catReset">Undo changes</button>
+          <button class="ad-btn lime" type="button" id="catSave">SAVE</button>
+        </div>
+      </section>
+
+      <!-- messages from the Contact page -->
+      <section class="ad-view" data-view="messages" hidden>
+        <header class="ad-head"><div><h1>MESSAGES</h1><p class="ad-hint">Everything sent from the Contact page. Reply by email, then mark it done.</p></div></header>
+        <div class="ad-filters">
+          <div class="ad-seg" id="msgFilter">
+            <button data-st="new" class="on">New <span data-n="new"></span></button>
+            <button data-st="read">Read <span data-n="read"></span></button>
+            <button data-st="done">Done <span data-n="done"></span></button>
+            <button data-st="">All</button>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </section>
+
+      <!-- customers -->
+      <section class="ad-view" data-view="customers" hidden>
+        <header class="ad-head"><h1>CUSTOMERS</h1><a class="ad-btn ghost" href="/api/admin/export/customers">⇩ Export CSV</a></header>
+        <div class="ad-filters"><input class="ad-input grow" id="customerSearch" placeholder="Search name, email or mobile" />
+          <div class="ad-seg" id="customerSort">
+            <button data-sort="new" class="on">Newest</button><button data-sort="spent">Top spenders</button><button data-sort="orders">Most orders</button>
+          </div>
+        </div>
+        <div class="ad-card flush"><div id="customers"></div></div>
+      </section>
+
+      <!-- coupons -->
+      <section class="ad-view" data-view="coupons" hidden>
+        <header class="ad-head"><h1>COUPONS</h1></header>
+        <form class="ad-card ad-coupon-form" id="couponForm" novalidate>
+          <h2>NEW COUPON</h2>
+          <label class="ad-field"><span>Code</span><input name="code" placeholder="DIWALI20" required /></label>
+          <label class="ad-field"><span>% off</span><input name="percent" type="number" min="1" max="90" placeholder="20" required /></label>
+          <label class="ad-field"><span>Min. order ₹</span><input name="minTotal" type="number" min="0" placeholder="0" /></label>
+          <label class="ad-field"><span>Max uses</span><input name="maxUses" type="number" min="1" placeholder="Unlimited" /></label>
+          <label class="ad-field"><span>Valid until</span><input name="expiresAt" type="date" /></label>
+          <label class="ad-check"><input type="checkbox" name="oncePerEmail" /> Once per customer</label>
+          <button class="ad-btn" type="submit">CREATE</button>
+        </form>
+        <div class="ad-card flush"><div id="coupons"></div></div>
+      </section>
+
+      <!-- subscribers -->
+      <section class="ad-view" data-view="reviews" hidden>
+        <header class="ad-head"><div><h1>REVIEWS</h1><p class="ad-hint">Reviews show on the product page straight away. Hide anything rude or off-topic, and reply to say thanks.</p></div></header>
+        <div class="ad-filters">
+          <div class="ad-seg" id="revFilter">
+            <button data-st="" class="on">All <span data-n="all"></span></button>
+            <button data-st="live">Shown <span data-n="live"></span></button>
+            <button data-st="hidden">Hidden <span data-n="hidden"></span></button>
+          </div>
+        </div>
+        <div id="reviewsList"></div>
+      </section>
+
+      <section class="ad-view" data-view="lookbook" hidden>
+        <header class="ad-head"><div><h1>LOOKBOOK</h1><p class="ad-hint">Outfit photos for the Lookbook page and the strip on the home page. Link each look to the products in it so shoppers can “shop the look”.</p></div>
+          <div class="ad-tools"><button class="ad-btn ghost" type="button" id="lkAdd">+ Add look</button><a class="ad-btn ghost" href="lookbook.html" target="_blank" rel="noopener">View page ↗</a></div></header>
+        <div id="looks"></div>
+        <div class="ad-savebar" id="lkBar">
+          <span id="lkState">All saved</span>
+          <button class="ad-btn lime" type="button" id="lkSave">SAVE LOOKBOOK</button>
+        </div>
+      </section>
+
+      <section class="ad-view" data-view="subscribers" hidden>
+        <header class="ad-head"><h1>NEWSLETTER</h1>
+          <div class="ad-tools"><button class="ad-btn ghost" id="copyEmails">Copy all emails</button><a class="ad-btn ghost" href="/api/admin/export/subscribers">⇩ Export CSV</a></div>
+        </header>
+        <div class="ad-card flush"><div id="subscribers"></div></div>
+      </section>
+
+      <!-- settings -->
+      <section class="ad-view" data-view="settings" hidden>
+        <header class="ad-head"><div><h1>SETTINGS</h1><p class="ad-hint">Changes apply to the shop straight away.</p></div></header>
+        <div class="ad-cols">
+          <form class="ad-card" id="shipForm" novalidate>
+            <h2>SHIPPING &amp; DELIVERY</h2>
+            <div class="ad-grid2">
+              <label class="ad-field"><span>Free shipping from ₹</span><input name="freeAbove" type="number" min="0" /></label>
+              <label class="ad-field"><span>Standard shipping ₹</span><input name="standard" type="number" min="0" /></label>
+              <label class="ad-field"><span>Express extra ₹</span><input name="express" type="number" min="0" /></label>
+              <span></span>
+              <label class="ad-field"><span>Standard delivery (days)</span><input name="standardDays" type="number" min="1" max="30" /></label>
+              <label class="ad-field"><span>Express delivery (days)</span><input name="expressDays" type="number" min="1" max="30" /></label>
+            </div>
+            <p class="ad-hint" id="shipPreview"></p>
+            <div class="ad-actions"><button class="ad-btn lime" type="submit">SAVE SHIPPING</button></div>
+          </form>
+          <div class="ad-stack">
+            <form class="ad-card" id="stockForm" novalidate>
+              <h2>STOCK ALERTS</h2>
+              <label class="ad-field"><span>Warn me when stock is at or below</span><input name="lowStockAt" type="number" min="0" max="1000" /></label>
+              <div class="ad-actions"><button class="ad-btn" type="submit">SAVE</button></div>
+            </form>
+            <div class="ad-card"><h2>PAYMENTS</h2><div id="payInfo"></div></div>
+          </div>
+        </div>
+        <form class="ad-card" id="bizForm" novalidate>
+          <h2>BUSINESS DETAILS <small class="ad-hint">printed on every invoice</small></h2>
+          <div class="ad-grid2">
+            <label class="ad-field"><span>Registered business name</span><input name="name" maxlength="100" placeholder="e.g. HAG Clothing Pvt. Ltd." /></label>
+            <label class="ad-field"><span>GSTIN (optional)</span><input name="gstin" maxlength="20" placeholder="24ABCDE1234F1Z5" autocapitalize="characters" /></label>
+            <label class="ad-field"><span>Support phone</span><input name="phone" maxlength="20" placeholder="+91 98765 43210" /></label>
+            <label class="ad-field"><span>Support email</span><input name="email" type="email" maxlength="120" placeholder="hello@yourbrand.in" /></label>
+          </div>
+          <label class="ad-field full"><span>Business address</span>
+            <textarea name="address" rows="3" maxlength="400" placeholder="Shop / office address, city, state – pincode"></textarea></label>
+          <h3 class="ad-sub">SOCIAL LINKS <small class="ad-hint">shown in the footer and menu · leave empty to hide</small></h3>
+          <div class="ad-grid2">
+            <label class="ad-field"><span>Instagram</span><input name="instagram" maxlength="200" placeholder="https://instagram.com/yourbrand" /></label>
+            <label class="ad-field"><span>X / Twitter</span><input name="x" maxlength="200" placeholder="https://x.com/yourbrand" /></label>
+            <label class="ad-field"><span>Pinterest</span><input name="pinterest" maxlength="200" placeholder="https://pinterest.com/yourbrand" /></label>
+            <label class="ad-field"><span>YouTube</span><input name="youtube" maxlength="200" placeholder="https://youtube.com/@yourbrand" /></label>
+          </div>
+          <p class="ad-error" id="bizError" role="alert"></p>
+          <div class="ad-actions"><button class="ad-btn lime" type="submit">SAVE DETAILS</button>
+            <a class="ad-btn ghost" id="bizPreview" href="#" target="_blank" rel="noopener" hidden>Preview an invoice ↗</a></div>
+        </form>
+
+        <div class="ad-card" id="emailCard">
+          <h2>EMAILS <small class="ad-hint">order confirmation · shipping updates · back in stock · new-order alert to you</small></h2>
+          <div id="emailState"></div>
+          <form class="ad-inline" id="emailTest" novalidate>
+            <input class="ad-input grow" name="to" type="email" placeholder="Send a test email to…" />
+            <button class="ad-btn" type="submit">SEND TEST</button>
+          </form>
+        </div>
+
+        <form class="ad-card ad-narrow" id="pwForm" novalidate>
+          <h2>CHANGE ADMIN PASSWORD</h2>
+          <p class="ad-hint" id="meInfo"></p>
+          <div class="ad-grid2">
+            <label class="ad-field"><span>Current password</span><input name="current" type="password" autocomplete="current-password" /></label>
+            <span></span>
+            <label class="ad-field"><span>New password</span><input name="next" type="password" autocomplete="new-password" placeholder="10+ characters, letters and a number" /></label>
+            <label class="ad-field"><span>Type it again</span><input name="again" type="password" autocomplete="new-password" /></label>
+          </div>
+          <p class="ad-error" id="pwError" role="alert"></p>
+          <div class="ad-actions"><button class="ad-btn lime" type="submit">CHANGE PASSWORD</button></div>
+        </form>
+      </section>
+
+      <!-- activity -->
+      <section class="ad-view" data-view="activity" hidden>
+        <header class="ad-head"><div><h1>ACTIVITY LOG</h1><p class="ad-hint">Every change made in this dashboard — the last 300.</p></div></header>
+        <div class="ad-card flush"><div id="activity"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ SIDE DRAWER (orders, products, customers) ============ -->
+  <div class="ad-drawer" id="drawer" aria-hidden="true">
+    <div class="ad-shade" data-close></div>
+    <aside class="ad-panel" role="dialog" aria-modal="true" aria-label="Details">
+      <header class="ad-panel-head"><div><p class="ad-kicker" id="dKicker">ORDER</p><h2 id="dTitle">#</h2></div><button class="ad-x" data-close aria-label="Close">×</button></header>
+      <div class="ad-panel-body" id="dBody"></div>
+    </aside>
+  </div>
+
+  <div class="ad-toast" id="toast" role="status"></div>
+
+  <script src="api.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
