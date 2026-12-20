@@ -1,6 +1,8 @@
 /* when to send which email (see mail.js for the emails themselves) */
 import { db } from "../db.js";
 import { getOrder, orderOut, guestKey } from "./orders.js";
+import { orderSms, smsFor, text } from "./sms.js";
+import { invoicePdf } from "./invoice.js";
 import { send, orderPlacedMail, newOrderMail, statusMail, statusMailFor, backInStockMail, absUrl } from "./mail.js";
 
 /* opens the tracking view of the order (guests get their private key in the link) */
@@ -11,15 +13,21 @@ export const trackUrl = (row) =>
 export async function mailOrderPlaced(no) {
   try {
     const row = await getOrder(no), o = await orderOut(row);
-    send(orderPlacedMail(o, trackUrl(row)));
+    // the shopper's confirmation carries the invoice as a PDF (if the PDF fails, the email still goes, without it)
+    const mail = orderPlacedMail(o, trackUrl(row));
+    try { mail.attachments = [{ filename: `HAG-invoice-${o.no}.pdf`, content: await invoicePdf(o), contentType: "application/pdf" }]; }
+    catch (err) { console.error(`invoice PDF for #${o.no}:`, err.message); }
+    send(mail);
     send(newOrderMail(o, absUrl("admin.html#orders")));
+    if (smsFor("placed")) text(o.customer.phone, orderSms(o, "placed", trackUrl(row)));
   } catch (err) { console.error("order email:", err.message); }
 }
 
-/* shipped / out for delivery / delivered / cancelled */
+/* shipped / out for delivery / delivered / cancelled (email) — plus a text for any status in SMS_EVENTS */
 export async function mailOrderStatus(no) {
   try {
     const row = await getOrder(no), o = await orderOut(row);
+    if (smsFor(o.status)) text(o.customer.phone, orderSms(o, o.status, trackUrl(row)));
     if (!statusMailFor(o.status)) return;
     const first = o.items[0];
     send(statusMail(o, trackUrl(row), first ? absUrl(`product.html?id=${encodeURIComponent(first.id)}#reviews`) : null));

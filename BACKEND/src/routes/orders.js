@@ -119,6 +119,18 @@ r.get("/orders/mine", requireUser, async (req, res) => {
   res.json({ orders: await Promise.all(rows.map(orderOut)) });
 });
 
+/* ---------- track an order without logging in: order number + the mobile number it was placed with ---------- */
+r.post("/orders/lookup", async (req, res) => {
+  const no = clean(req.body.no, 20).toUpperCase().replace(/^#/, "");
+  const digits = String(req.body.phone || "").replace(/\D/g, "").slice(-10);
+  if (!no) throw bad("Enter your order number", { field: "no" });
+  if (digits.length !== 10) throw bad("Enter the 10-digit mobile number used for the order", { field: "phone" });
+  const o = await db.prepare("SELECT * FROM orders WHERE upper(no) = ?").get(no.startsWith("HAG-") ? no : "HAG-" + no);
+  // one message for both "no such order" and "wrong phone", so order numbers can't be probed
+  if (!o || String(o.phone).replace(/\D/g, "").slice(-10) !== digits) throw notFound("We couldn't find an order with that number and mobile — check both and try again");
+  res.json({ order: await orderOut(o), key: o.user_id ? null : guestKey(o) });
+});
+
 r.get("/orders/:no", async (req, res) => {
   const o = await getOrder(clean(req.params.no, 20));
   if (!canSee(req, o, req.query.key)) throw notFound("Order not found");

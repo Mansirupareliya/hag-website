@@ -27,13 +27,16 @@ export function shopEmail() {
   return config.mail.notify || (getSetting("business") || {}).email || config.admin.email || "";
 }
 
-export async function sendMail({ to, subject, html, text }) {
+export async function sendMail({ to, subject, html, text, attachments: extra = [] }) {
   if (!to) return false;
-  if (!config.mail.enabled) { console.log(`✉  (emails off) would send to ${to}: ${subject}`); return false; }
+  if (!config.mail.enabled) {
+    console.log(`✉  (emails off) would send to ${to}: ${subject}${extra.length ? ` + ${extra.map((a) => a.filename).join(", ")}` : ""}`);
+    return false;
+  }
   try {
     // the logo travels inside the email (Gmail and others don't show SVG or images from localhost)
     const attachments = html.includes(`cid:${LOGO_CID}`) && fs.existsSync(LOGO_PNG)
-      ? [{ filename: "hag-logo.png", path: LOGO_PNG, cid: LOGO_CID }] : [];
+      ? [{ filename: "hag-logo.png", path: LOGO_PNG, cid: LOGO_CID }, ...extra] : extra;
     await transporter().sendMail({ from: config.mail.from, to, subject, html, text: text || toText(html), attachments });
     return true;
   } catch (err) {
@@ -103,7 +106,8 @@ export function orderPlacedMail(o, trackUrl) {
     subject: `Order confirmed ✦ #${o.no} — HAG™`,
     html: layout(`ORDER #${o.no}`, `Thanks, ${first}!`, `
       <p style="margin:0 0 18px;font:15px/1.6 Arial,sans-serif">Your order is in. We'll pack it at the HAG studio and email you again when it ships.
-        <br /><b>Expected by ${day(o.arrivesBy)}</b> · ${PAY[o.pay]}${o.pay === "cod" ? ` — keep ${inr(o.total)} ready` : ""}.</p>
+        <br /><b>Expected by ${day(o.arrivesBy)}</b> · ${PAY[o.pay]}${o.pay === "cod" ? ` — keep ${inr(o.total)} ready` : ""}.
+        <br /><span style="color:#55554f">Your invoice is attached to this email (PDF).</span></p>
       ${itemsTable(o)}${address(o)}
       <p style="margin:0 0 26px">${button(trackUrl, "TRACK YOUR ORDER")}</p>`),
   };

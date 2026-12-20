@@ -707,6 +707,10 @@ body.loaded .hero-3d { opacity: 1; transform: none; }
   .p3d-chip.c1 { left: -12%; }
   .p3d-chip.c2 { right: -10%; }
 }
+/* phones: no 3D product showcase in the hero */
+@media (max-width: 760px) {
+  .hero-3d { display: none; }
+}
 
 .card-img { cursor: pointer; }
 .add-btn.press { animation: lgPress .45s cubic-bezier(.34, 1.56, .64, 1); }

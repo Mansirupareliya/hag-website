@@ -205,3 +205,5 @@
 /* payment option not available yet */
 .choice.off .ch-body { opacity: .45; cursor: not-allowed; filter: grayscale(1); }
 .choice.off .ch-body:hover { transform: none; }
+.done-track { display: block; margin-top: 14px; text-align: center; color: inherit; opacity: .75; letter-spacing: .12em; text-decoration: underline; text-underline-offset: 4px; }
+.done-track:hover { opacity: 1; }

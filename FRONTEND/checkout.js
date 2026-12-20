@@ -239,10 +239,11 @@
         });
       }
       let order = waiting.order;
+      const key = waiting.key;
       if (waiting.razorpay) order = await payOnline(waiting);
       waiting = null;
       cart.clear();
-      showDone(order);
+      showDone(order, key);
     } catch (err) {
       resetBtn();
       setStep(2);
@@ -303,7 +304,7 @@
     return r.order;
   }
 
-  function showDone(o) {
+  function showDone(o, key) {
     const r = btn.getBoundingClientRect();
     const done = $("#done");
     done.style.setProperty("--x", r.left + r.width / 2 + "px");
@@ -316,7 +317,11 @@
     $("#doneDate").textContent = by.toLocaleDateString("en-IN", { day: "numeric", month: "short" }).toUpperCase();
     const a = o.address;
     $("#doneAddr").textContent = `Shipping to ${a.line1}${a.line2 ? ", " + a.line2 : ""}, ${a.city}, ${a.state} – ${a.pincode}.` +
-      (window.HAGAccount && window.HAGAccount.current() ? " Track it any time from your account (top right)." : " Create an account with this email to track future orders.");
+      (window.HAGAccount && window.HAGAccount.current()
+        ? " Track it any time from your account (top right)."
+        : ` Save your order number ${o.no} — track it any time with “Track an order” (account icon, top right) and your mobile number.`);
+    // straight to this order's tracking (guests get a private key in the link)
+    $("#doneTrack").href = `index.html?track=${encodeURIComponent(o.no)}${key ? "&key=" + encodeURIComponent(key) : ""}`;
     done.classList.add("show");
     done.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("bag-lock");

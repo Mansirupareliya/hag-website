@@ -91,6 +91,7 @@ api.post("/products/:id/notify", limit(10));
 api.use("/admin/email-test", limit(5));
 api.use("/coupons/check", limit(30));
 api.post("/orders", limit(20));
+api.post("/orders/lookup", limit(10));
 
 api.get("/health", (_req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 api.use("/auth", authRoutes);

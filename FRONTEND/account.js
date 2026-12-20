@@ -105,6 +105,18 @@
         <ul class="acc-perks mono tiny">
           <li>✦ EARLY ACCESS TO DROPS</li><li>✦ FASTER CHECKOUT</li><li>✦ TRACK YOUR ORDERS</li>
         </ul>
+        <button type="button" class="acc-wish" id="accFindOpen"><span>⌕</span> Track an order <b class="mono tiny">NO LOGIN NEEDED</b><i class="acc-go">→</i></button>
+      </div>
+
+      <div class="acc-body" id="accFind" hidden>
+        <button type="button" class="trk-back mono tiny" id="findBack"><span class="bl-arrow">←</span> BACK</button>
+        <form class="acc-form acc-find" id="findForm" novalidate>
+          <p class="acc-lead">Enter your order number (on your confirmation screen, e.g. HAG-1A2B3C4) and the mobile number you ordered with.</p>
+          <label class="af"><input name="no" type="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder=" " required /><span>Order number</span><em>Enter your order number</em></label>
+          ${field("phone", "Mobile number", "tel", "tel-national", "Enter a 10-digit mobile number", "phone")}
+          <p class="acc-error" role="alert"></p>
+          <button type="submit" class="bag-checkout acc-submit"><span>TRACK ORDER</span><span class="bn-arrow"></span></button>
+        </form>
       </div>
 
       <div class="acc-body" id="accUser" hidden>
@@ -119,6 +131,7 @@
         </div>
         <h4 class="acc-h mono tiny">RECENT ORDERS</h4>
         <div class="acc-orders" id="accOrderList"></div>
+        <a class="acc-wish acc-all" href="orders.html"><span>▤</span> All my orders &amp; tracking<i class="acc-go">→</i></a>
         <button type="button" class="acc-wish" id="accWish"><span>♥</span> My wishlist <b id="accWishN"></b><i class="acc-go">→</i></button>
         <div class="acc-actions">
           <a href="index.html#collection" class="bag-checkout"><span>SHOP TRACK PANTS</span><span class="bn-arrow"></span></a>
@@ -287,10 +300,17 @@
   /* ---------- logged-in view + nav button ---------- */
   function draw() {
     const u = current();
+    $("#accFind", wrap).hidden = !finding || !!tracking;
     if (!u && tracking) {                                // a guest following the link in their order email
       $("#accGuest", wrap).hidden = true;
       $("#accUser", wrap).hidden = true;
       $("#accTrack", wrap).hidden = false;
+      return;
+    }
+    if (finding && !tracking) {                          // the "track an order" form
+      $("#accGuest", wrap).hidden = true;
+      $("#accUser", wrap).hidden = true;
+      $("#accTrack", wrap).hidden = true;
       return;
     }
     $("#accGuest", wrap).hidden = !!u;
@@ -364,7 +384,10 @@
   const fmtTime = (t) => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hourCycle: "h12" });
 
   let tracking = null;
+  let finding = false;                                    // the "track an order" form is showing
+  let guestKeys = {};                                     // order no → key, for orders found without logging in
   async function showTrack(no, fresh, key) {
+    key = key || guestKeys[no];
     let o = orders.find((x) => x.no === no);
     if (!o || fresh) {
       try { o = (await API.get(`/orders/${encodeURIComponent(no)}${key ? "?key=" + encodeURIComponent(key) : ""}`)).order; orders = orders.map((x) => (x.no === no ? o : x)); }
@@ -435,9 +458,44 @@
     tracking = null;
     draw();
   }
+  /* ---------- track an order without logging in ---------- */
+  function showFind(no) {
+    finding = true;
+    tracking = null;
+    $("#accKicker", wrap).textContent = "HAG™ / TRACK ORDER";
+    $("#accTitle", wrap).innerHTML = "WHERE'S<br />MY ORDER";
+    const f = $("#findForm", wrap);
+    if (no) f.no.value = no;
+    const u = current();
+    if (u && u.phone && !f.phone.value) f.phone.value = u.phone;
+    draw();
+    const view = $("#accFind", wrap);
+    view.classList.remove("play"); void view.offsetWidth; view.classList.add("play");
+    setTimeout(() => (f.no.value ? f.phone : f.no).focus({ preventScroll: true }), 300);
+  }
+  $("#findForm", wrap).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget, err = $(".acc-error", f), b = $(".acc-submit", f);
+    const no = f.no.value.trim(), phone = f.phone.value.replace(/\D/g, "");
+    f.no.closest(".af").classList.toggle("bad", !no);
+    f.phone.closest(".af").classList.toggle("bad", phone.length !== 10);
+    if (!no || phone.length !== 10) return;
+    err.textContent = "";
+    b.disabled = true;
+    try {
+      const { order, key } = await API.post("/orders/lookup", { no, phone });
+      if (key) guestKeys[order.no] = key;
+      orders = [order, ...orders.filter((x) => x.no !== order.no)];
+      showTrack(order.no);
+    } catch (ex) { err.textContent = ex.message; }
+    b.disabled = false;
+  });
+
   wrap.addEventListener("click", (e) => {
     const row = e.target.closest("[data-order]");
     if (row) return showTrack(row.dataset.order);
+    if (e.target.closest("#accFindOpen")) return showFind();
+    if (e.target.closest("#findBack")) { finding = false; $("#accKicker", wrap).textContent = "HAG™ / ACCOUNT"; $("#accTitle", wrap).innerHTML = "WELCOME<br />BACK"; return draw(); }
     if (e.target.closest("#trkBack")) backToAccount();
     if (e.target.closest("#accWish")) { close(); if (window.HAGWish) window.HAGWish.open(); }
     const c = e.target.closest("#trkCancel");
@@ -470,6 +528,7 @@
   function open(which) {
     if (window.HAGBag) window.HAGBag.close();
     tracking = null;
+    finding = false;
     draw();
     loadOrders();
     if (!current()) tab(which || wrap.dataset.tab || "login");
@@ -489,14 +548,28 @@
 
   wrap.dataset.tab = "login";
   draw();
-  window.HAGAccount = { open, close, current };
+  // open the "track an order" form from anywhere (footer link, confirmation page…)
+  const track = (no) => { open(); showFind(no); };
+  window.HAGAccount = { open, close, current, track };
 
-  /* the "track your order" link in order emails: index.html?track=HAG-…(&key=… for guests) */
+  /* tracking links: index.html?track=HAG-…(&key=… for guests) from order emails / the confirmation page,
+     or index.html?track (no number) for the "track your order" form */
   const q = new URLSearchParams(location.search);
-  if (q.get("track")) {
-    const no = q.get("track").slice(0, 20), key = (q.get("key") || "").slice(0, 64);
+  if (q.has("track")) {
+    const no = (q.get("track") || "").slice(0, 20), key = (q.get("key") || "").slice(0, 64);
     history.replaceState(null, "", location.pathname + location.hash);
-    open();
-    showTrack(no, true, key).then((ok) => { if (ok === false && !current()) tab("login"); });
+    if (!no) track();
+    else {
+      open();
+      if (key) guestKeys[no] = key;
+      showTrack(no, true, key).then((ok) => { if (ok === false) track(no); });   // not found / not theirs → ask for the mobile number
+    }
   }
+  // any link with data-track-order opens the form (e.g. in the footer)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-track-order]");
+    if (!a) return;
+    e.preventDefault();
+    track();
+  });
 })();
